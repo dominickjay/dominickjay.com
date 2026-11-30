@@ -47,7 +47,11 @@ Improved relationships, less burnout and also more tattoos!
 
 ## 11. Did you suffer illness or injury?
 
+Other than a super brief bout of COVID mid-November, I didn't really come down with anything thankfully - especially compared to 2025 when the 2nd half of the year was just one thing after another.
+
 ## 12. What was the best thing you bought?
+
+Got to be GTA 6.
 
 ## 13. Whose behavior merited celebration?
 
