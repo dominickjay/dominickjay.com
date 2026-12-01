@@ -82,9 +82,10 @@
     }
 
     .menubar__card-meta {
-      font-size: 0.75rem;
+      font-size: 0.875rem;
+      font-variant-caps: all-small-caps;
       letter-spacing: 0.08em;
-      text-transform: uppercase;
+      text-transform: none;
       opacity: 0.7;
       padding-block-start: var(--space-xs);
     }

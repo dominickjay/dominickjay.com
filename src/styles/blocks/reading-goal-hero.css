@@ -18,8 +18,9 @@
 
   .reading-goal-hero__eyebrow {
     font-size: 16px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em;
+    text-transform: none;
     color: var(--color-light);
     font-family: var(--font-base);
   }
@@ -90,13 +91,6 @@
 
   .reading-goal-hero__stat:first-child {
     border-inline-start: none;
-  }
-
-  .reading-goal-hero__stat-label {
-    font-size: 1rem;
-    color: var(--color-light);
-    text-transform: capitalize;
-    letter-spacing: 0;
   }
 
   @media (width < 640px) {

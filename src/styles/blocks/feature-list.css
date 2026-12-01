@@ -84,6 +84,7 @@
 
       .topics {
         font-family: var(--font-base);
+        font-style: italic;
         font-size: 16px;
         color: rgb(from var(--color-dark) r g b / 0.65);
 

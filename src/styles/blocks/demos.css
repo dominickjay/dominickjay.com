@@ -2,10 +2,11 @@
   /* ── Section label ── */
   .section-label {
 	  font-family: var(--font-base);
-	  font-size: 14px;
-	  letter-spacing: 0.14em;
+	  font-size: 15px;
+	  font-variant-caps: all-small-caps;
+	  letter-spacing: 0.08em;
 	  color: var(--accent);
-	  text-transform: uppercase;
+	  text-transform: none;
 	  margin-block-end: 8px;
   }
     

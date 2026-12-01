@@ -26,10 +26,11 @@
 
 .series-strip__tag {
   font-family: var(--font-base);
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 14px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--accent);
-  text-transform: uppercase;
+  text-transform: none;
   display: flex;
   align-items: center;
   width: 100%;
