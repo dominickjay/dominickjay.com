@@ -1,7 +1,6 @@
 /* ── Injected wrapper ──────────────────────────────────────── */
 .code-block-wrap {
   position: relative;
-  margin-block-end: 32px;
   overflow: hidden;
 }
 
