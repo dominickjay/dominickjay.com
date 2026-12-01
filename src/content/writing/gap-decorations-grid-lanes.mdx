@@ -22,7 +22,9 @@ Grid Lanes has a similar story. Masonry has been on the missing-features wishlis
 
 So here are two features everyone is saving for later, and a pattern for using each of them today.
 
-One caveat up front: I haven't built with either on a real project. I've read the specs and the release notes and put together two small demos below, so treat this as a first look and a safe way in, not a report from production. Both are *Limited availability* in Baseline terms, and [Baseline Isn't a Green Light](/writing/baseline/) covers why that label matters.
+One caveat up front: I haven't built with either on a real project. I've read the specs and the release notes and put together two small demos below.
+
+Treat this as a first look and a safe way in, not a report from production. Both are *Limited availability* in Baseline terms, and [Baseline Isn't a Green Light](/writing/baseline/) covers why that label matters.
 
 ## Gap decorations: let the container draw the lines
 
@@ -41,7 +43,7 @@ Gap decorations move the job to the container:
   .auto-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: var(--space-m);
+    gap: var(--space-l);
   }
 }
 
@@ -59,7 +61,7 @@ The composition owns the layout, the block owns the look, and because the lines 
 
 The extras are where it gets interesting. `column-rule-break: intersection` stops the lines running through the points where gaps cross, `rule-inset` pulls the ends in, and `rule-visibility-items: between` draws a line only between two neighbouring items, so a half-empty last row doesn't sprout lines next to nothing. Width, style and colour all accept lists and `repeat()`, so you can alternate: Chrome's calendar demo does hour and half-hour lines that way.
 
-Here's a small grid using `rule-break` and `rule-visibility-items`. The seventh note sits alone in the last row, so you can see the lines stay out of the empty cell beside it.
+Here's a small grid using `rule-break` and `rule-visibility-items`. Seven notes rarely fill the last row, so resize the window and you'll see the lines stay out of any empty cell beside the last note.
 
 <GapDecorations />
 
@@ -77,7 +79,7 @@ If you do need something behind it, test for `row-rule`, not `column-rule`. `col
 
 That's horizontal lines only, and it's good enough. The "Preview the fallback" checkbox in the demo above shows exactly that, and it's what you'll see by default in Firefox and Safari.
 
-Support is Chrome and Edge 149, from early June 2026. Firefox and Safari haven't shipped it, though both have standards positions on record in its favour, and the Chrome team says a polyfill is in development.
+Support is Chromium 149, so Chrome and Edge, from early June 2026. Firefox and Safari haven't shipped it, though both have standards positions on record in its favour, and the Chrome team says a polyfill is in development.
 
 ## Grid Lanes: masonry that's still grid
 
@@ -98,7 +100,7 @@ Safari 26.4 shipped it in March 2026, iOS included. Chrome and Edge have it behi
 
 ### The catch is tab order
 
-Packing items into the lane with the most space is lovely for the eye and rough on the keyboard. Focus follows the DOM, but the layout follows the space, so tabbing can zig-zag across the screen. Matuzo argues that this is likely to fail WCAG 2.4.3 (Focus Order) when the items are focusable.
+Packing each item into the shortest lane is lovely for the eye and rough on the keyboard. Focus follows the DOM, but the layout follows the space, so tabbing can zig-zag across the screen. Accessibility writer Manuel Matuzović argues that this is likely to fail WCAG 2.4.3 (Focus Order) when the items are focusable.
 
 `flow-tolerance` is the dial. Its default is `1em`, and lanes whose lengths are within that distance count as a tie, so placement stays closer to source order. Set `flow-tolerance: infinite` and items stay in source order, at the cost of lanes ending up uneven. The WebKit team flags this as an accessibility consideration themselves.
 
@@ -112,7 +114,7 @@ My rule, from reading rather than building: use Grid Lanes where order isn't car
 
 Gap decorations are free to use now if the lines are decoration: nothing breaks, and Chrome and Edge users get cleaner dividers with no extra markup. Grid Lanes is fine as an enhancement for content where order doesn't matter.
 
-In both cases the fallback is what most of your readers will see, so design that first and treat the new thing as a bonus.
+In both cases the fallback is what most of your readers will see, and the new thing is the bonus.
 
 Save them for later if you like. Just write the fallback now.
 
