@@ -1,0 +1,344 @@
+---
+title: 'Give That Button a Job'
+description: >-
+  I wanted to know how much of my open-and-close JavaScript I could delete, and whether my own Baseline advice would let me ship the result.
+pubDate: '2026-12-14'
+tags:
+- html
+- accessibility
+- javascript
+---
+
+import InvokerFallback from '../../components/demos/InvokerFallback.astro';
+import InvokerCodeSwitcher from '../../components/demos/InvokerCodeSwitcher.astro';
+import InvokerFiltersDemo from '../../components/demos/InvokerFiltersDemo.astro';
+import InvokerCommandDemo from '../../components/demos/InvokerCommandDemo.astro';
+import InvokerStepperDemo from '../../components/demos/InvokerStepperDemo.astro';
+import InvokerFormGotchaDemo from '../../components/demos/InvokerFormGotchaDemo.astro';
+import InvokerTimeline from '../../components/demos/InvokerTimeline.astro';
+import InvokerAudienceCheck from '../../components/demos/InvokerAudienceCheck.astro';
+import InvokerFallbackSimulator from '../../components/demos/InvokerFallbackSimulator.astro';
+
+{/*
+  TODO before publishing (Dom):
+  - The "checked in Chromium" claims come from headless Chromium 158 tests, not from you.
+  - The fallback was tested by making the attributes inert in Chromium, not in a real older browser.
+  - Nothing here has been tried in Firefox, Safari or with a screen reader yet.
+  - No component was named, so the examples are a filters dialog, a sort menu and a quantity stepper.
+*/}
+
+<InvokerFallback />
+
+
+
+How many times have you written some version of this? Find a button, find a thing, wire one to the other. It isn't hard. It's just there, in every project, waiting for someone to rename a data attribute and quietly break it.
+
+{/* TODO (Dom): your opening. A real component you've wired this way: a filters drawer, a mobile menu, a quick view on a Shopify build? */}
+
+<InvokerCodeSwitcher />
+
+The third version has no script. The button says which element it's for (`commandfor`, an ID) and what to do to it (`command`). The Alpine version is already short, and I'm not going to pretend otherwise. The difference is that it needs Alpine to have arrived. The attributes need nothing but a browser that understands them.
+
+That last clause is doing a lot of work. We'll get to it.
+
+I've only built this in demos so far, not on a client site, so treat it as a first look rather than a verdict.
+
+## Two attributes and a verb
+
+Only a `<button>` can do the invoking. The browser already knows a handful of verbs, and each stands in for a method you'd otherwise call yourself:
+
+| `command` | What it does | Instead of |
+| --- | --- | --- |
+| `show-modal` | Opens a dialog as a modal | `showModal()` |
+| `close` | Closes it; the button's `value` becomes `returnValue` | `close(value)` |
+| `request-close` | Asks to close, so you can refuse | `requestClose(value)` |
+| `show-popover` | Shows a popover | `showPopover()` |
+| `hide-popover` | Hides it | `hidePopover()` |
+| `toggle-popover` | Flips it | `togglePopover()` |
+| `--anything` | Fires a `command` event on the target | your own code |
+
+If you've used `popovertarget`, this is the same idea grown up. MDN calls `commandfor` a more general version of it.
+
+## The dialog
+
+Apply uses `close` with a value. Cancel uses `request-close`. The difference matters: `close` just shuts the thing, while `request-close` fires a `cancel` event first (the same one Esc fires) and you get a chance to say no.
+
+<InvokerFiltersDemo />
+
+```html
+<dialog id="filters" aria-labelledby="filters-title">
+  <h2 id="filters-title">Filter products</h2>
+  <label><input type="checkbox" name="stock"> In stock</label>
+  <label><input type="checkbox" name="sale"> On sale</label>
+
+  <button type="button" commandfor="filters" command="close" value="apply">
+    Apply filters
+  </button>
+  <button type="button" commandfor="filters" command="request-close">
+    Cancel
+  </button>
+</dialog>
+```
+
+```js
+const filters = document.getElementById('filters');
+
+filters.addEventListener('close', () => {
+  const applied = filters.returnValue === 'apply';
+  filters.returnValue = ''; // it's sticky, so clear it for next time
+  // ...apply the new filters, or put the checkboxes back
+});
+```
+
+You still need JavaScript to filter anything. What's gone is the JavaScript for opening and closing, which was never the interesting part. With scripts switched off the dialog still opens and closes (checked in Chromium), so on a real listing page put a form in there that submits and the filtering survives too.
+
+## The popover, minus the click-outside handler
+
+Add `popover` to the target, point a button at it, and a whole category of fiddly code stops being yours.
+
+<InvokerCommandDemo />
+
+Click outside and it closes. Press Esc and focus goes back to the button. Tab from the open button moves into the menu even if the markup lives somewhere else entirely. All three checked in Chromium.
+
+Positioning is nicely short too. The invoking button is the popover's implicit anchor, so there's no `anchor-name` and no `position-anchor`:
+
+```css
+@supports (position-area: bottom) {
+  #sort {
+    inset: auto;
+    margin: 0.25rem 0 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+```
+
+Without anchor positioning the menu opens in the middle of the screen, which is a perfectly good fallback. And there's no `role="menu"` on purpose: that role promises arrow-key navigation you'd have to write yourself. It's a list of buttons. Let it be one.
+
+## Who does what now
+
+| The job | Who has it |
+| --- | --- |
+| Opening and closing | The attributes |
+| Making the page behind inert, drawing `::backdrop` | The modal dialog |
+| Closing on Esc | Dialog or popover |
+| Closing on an outside click | Popover: yes. Modal dialog: only with `closedby="any"` (see below) |
+| `aria-expanded` on a popover's button | The browser (it showed up in Chromium's accessibility tree) |
+| Putting focus back | Dialog or popover |
+| Naming the dialog (`aria-labelledby`) | You |
+| Filtering, sorting, fetching, remembering | You |
+
+Credit where it's due: most of that table is `<dialog>` and popover being good. Invoker commands are the wiring.
+
+{/* TODO (Dom): screen reader check. Add what VoiceOver or NVDA announces for the Sort button when closed and open, and for the dialog. */}
+
+## Your own verbs
+
+Prefix a command with two hyphens and the browser doesn't try to understand it. It fires a `command` event on the target and lets you get on with it.
+
+<InvokerStepperDemo />
+
+```html
+<div class="qty">
+  <button
+    type="button"
+    commandfor="qty-mug"
+    command="--decrement"
+    aria-label="One fewer mug"
+    hidden
+  >
+    −
+  </button>
+
+  <input
+    id="qty-mug"
+    type="number"
+    value="1"
+    min="0"
+    max="10"
+    aria-label="Mug quantity"
+  >
+
+  <button
+    type="button"
+    commandfor="qty-mug"
+    command="--increment"
+    aria-label="One more mug"
+    hidden
+  >
+    +
+  </button>
+</div>
+```
+
+```js
+// "command" doesn't bubble, so delegate in the capture phase
+document.addEventListener('command', (event) => {
+  const input = event.target;
+  if (!input.matches('.qty input')) return;
+
+  if (event.command === '--increment') input.stepUp();
+  else if (event.command === '--decrement') input.stepDown();
+  else return;
+
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
+
+// Only show the buttons once there's something behind them
+document.querySelectorAll('.qty button').forEach((b) => (b.hidden = false));
+```
+
+`stepUp()` and `stepDown()` respect `min` and `max` for you. The buttons start hidden and the script reveals them, so without JavaScript you get a plain number input rather than two buttons that do nothing.
+
+Is that less JavaScript than a couple of click handlers? Honestly, about the same. What you gain is that the relationship is written in the markup, and the next stepper needs no new wiring.
+
+## What will catch you out
+
+### A button in a form needs `type="button"`
+
+Leave it off and Chromium does nothing: no submit, no command, just a console warning. A browser that has never heard of `commandfor` sees an ordinary submit button and submits the form. Two different failures from one missing attribute.
+
+<InvokerFormGotchaDemo />
+
+### `returnValue` hangs on
+
+A closing button with no `value` leaves the previous one in place. Apply, reopen, Cancel, and a naive check still reads `apply`. Clear it in your `close` handler.
+
+### IDs have to be unique
+
+`commandfor` takes an ID, which is fine until the component repeats. In a Shopify theme, where the same product can turn up in two sections, build the ID from both:
+
+```liquid
+{% capture quick_view %}quick-view-{{ section.id }}-{{ product.id }}{% endcapture %}
+
+<button type="button" commandfor="{{ quick_view }}" command="show-modal">
+  Quick view
+</button>
+<dialog id="{{ quick_view }}">...</dialog>
+```
+
+{/* TODO (Dom): if you hit something while building your own version, turn this section into "What I got wrong", as in the select post. */}
+
+## So, is it a green light?
+
+This is where I have to take my own advice. [Baseline Isn't a Green Light](/writing/baseline) ends with five rules, so here they are, applied.
+
+1. **Name the tier.** Invoker commands are Baseline Newly available, since 12 December 2025: Chrome and Edge 135, Firefox 144, Safari 26.2.
+1. **Newly means learn it and plan the fallback.** Not ship it bare. The fallback is further down.
+2. **Widely available moves.** Thirty months from December 2025 is June 2028. If your target is Widely available, this isn't in it yet.
+3. **Check your own audience.** Baseline is a floor, not a guarantee. There's a checker below.
+4. **Say which tier and since when.** See rule one.
+
+<InvokerTimeline />
+
+Look at the top bar. `<dialog>` has been Widely available since September 2024. The thing you're opening is old news; only the new way of opening it is young. That's why the fallback can be small.
+
+<InvokerAudienceCheck />
+
+### The label can move backwards
+
+There's a wrinkle I'd add to that post. I used anchor positioning as my "Newly available" example. As of 30 November 2026 it shows as Limited availability: the web features explorer marks it as blocked by Firefox since November. The underlying data points to two `position-visibility` values that Firefox doesn't ship until 162, due 8 December. The `position-area` property used above is still listed as Newly on its own.
+
+{/* TODO (Dom): time-sensitive. pubDate is 14 December, after Firefox 162 lands on 8 December. Recheck the anchor positioning status and rewrite or drop this section before publishing. It will probably read Newly again. Either way it's worth an update line on the Baseline post. */}
+
+## The fallback
+
+Feature detection is one line:
+
+```js
+const hasInvokers = 'commandForElement' in HTMLButtonElement.prototype;
+```
+
+The obvious fallback, a click listener that calls `togglePopover()`, has a bug. In a browser with popovers but no invoker commands, clicking the button of an open menu light-dismisses it, then your handler opens it straight back up. It never closes from its own button (reproduced in Chromium with an ordinary button and a click listener).
+
+So don't handle popovers in JavaScript at all. Copy the attributes across to `popovertarget`, which browsers have understood for longer, and only script what's left. This is the code running on this page:
+
+```js
+// Only runs where the browser doesn't know command / commandfor
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  // Popovers: hand them to popovertarget so the browser still does the work
+  const popoverActions = {
+    'toggle-popover': 'toggle',
+    'show-popover': 'show',
+    'hide-popover': 'hide',
+  };
+
+  document.querySelectorAll('button[commandfor]').forEach((button) => {
+    const action = popoverActions[button.getAttribute('command')];
+    if (!action) return;
+    button.setAttribute('popovertarget', button.getAttribute('commandfor'));
+    button.setAttribute('popovertargetaction', action);
+  });
+
+  // Dialogs and custom commands: one delegated listener
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button[commandfor]');
+    if (!button || button.disabled || event.defaultPrevented) return;
+
+    const target = document.getElementById(button.getAttribute('commandfor'));
+    const command = button.getAttribute('command');
+    if (!target || !command) return;
+
+    const value = button.getAttribute('value') ?? undefined;
+
+    if (command === 'show-modal') {
+      if (!target.open) target.showModal();
+    } else if (command === 'close') {
+      if (target.open) target.close(value);
+    } else if (command === 'request-close') {
+      if (!target.open) return;
+      if (target.requestClose) target.requestClose(value);
+      else target.close(value); // older browsers: no cancel event
+    } else if (command.startsWith('--')) {
+      const synthetic = new Event('command', { cancelable: true });
+      Object.assign(synthetic, { command, source: button });
+      target.dispatchEvent(synthetic);
+    }
+  });
+}
+```
+
+Load it as a module or at the end of the body. Buttons added later need the popover step run again, and browsers older than popover itself get nothing from that half. With JavaScript off in an old browser, nothing opens, so never make a button the only route to something essential.
+
+Rather not own it? Keith Cirkel's [invokers-polyfill](https://github.com/keithamus/invokers-polyfill) exists. Its README says it doesn't manage `aria-expanded` the way browsers do, so read that first. I haven't tested it here.
+
+<InvokerFallbackSimulator />
+
+## What it cost
+
+| JavaScript | Minified | Gzipped |
+| --- | --- | --- |
+| Open and close for one dialog, by hand | 233 B | 170 B |
+| The fallback above | 924 B | 486 B |
+| invokers-polyfill 1.0.5 | 5.4 kB | 2.0 kB |
+| Alpine 3.17.5, if you loaded it only for this | 55.9 kB | 19.9 kB |
+
+For a single dialog you've gone backwards: gzipped, the fallback is nearly three times the size of the code it replaces. It's generic, though, so it doesn't grow with the next component, and one day you get to delete it.
+
+## Where it isn't a win
+
+- **It's buttons only.** A link or a div can't invoke anything.
+- **If all you need is a popover, use `popovertarget`.** It goes back to Chrome 114, Firefox 125 and Safari 17 (18.3 on iOS if you want tap-outside to close), which may mean no fallback at all.
+- **Custom commands aren't zero JavaScript.** They move the wiring, not the behaviour.
+- **No verb for `<details>` or a non-modal dialog.** In Chromium 158, `command="toggle"` on `<details>` and `command="show"` on a dialog did nothing.
+- **Clicking outside a modal still does nothing** unless you add `closedby="any"`, and no released Safari supports that yet (it's in the 27.3 beta).
+- **Hover isn't covered.** That's `interestfor`, a separate attribute, Chromium only so far.
+- **It's no reason to rewrite working Alpine.** If Alpine is on the page anyway, swapping one `@click` saves nothing you'd notice.
+
+## When I'd reach for it
+
+New builds with a modal or a menu, where I want it to open before any of my scripts have arrived: content sites, theme sections, marketing pages that collect third-party tags like lint. I'd keep Alpine for anything with real state.
+
+Not yet, if your target is strictly Widely available, or your analytics show a meaningful tail below Safari 26.2 and you can't carry the fallback. Your buttons have always known they were buttons. Now you can tell them what the job is. Just check who's listening first.
+
+{/* TODO (Dom): this is a suggested position. Change it if yours differs. */}
+
+## Sources
+
+- [MDN: Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API)
+- [MDN: the button element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button)
+- [Web features explorer: invoker commands](https://webstatus.dev/features/invoker-commands)
+- [Web features explorer: anchor positioning](https://webstatus.dev/features/anchor-positioning)
+- MDN browser compatibility data (8.1.11) and web-features (3.48.0) for version numbers and dates
+- [invokers-polyfill](https://github.com/keithamus/invokers-polyfill)
+- [Baseline Isn't a Green Light](/writing/baseline)

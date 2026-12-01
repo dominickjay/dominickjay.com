@@ -1,0 +1,101 @@
+---
+import InvokerDemo from "./InvokerDemo.astro";
+---
+
+<div data-sim-demo>
+  <InvokerDemo id="invoker-sim" title="Try it: pretend your browser is older" verb="--add" target="#sim-basket">
+    <fieldset data-needs-js hidden>
+      <legend>Behave like</legend>
+      <label><input type="radio" name="sim-mode" value="real" checked /> your actual browser</label>
+      <label><input type="radio" name="sim-mode" value="none" /> old, no fallback</label>
+      <label><input type="radio" name="sim-mode" value="fallback" /> old, with fallback</label>
+    </fieldset>
+    <div class="row">
+      <button type="button" commandfor="sim-remove" command="show-modal">Remove address</button>
+      <button type="button" commandfor="sim-delivery" command="toggle-popover">Delivery times</button>
+      <button type="button" commandfor="sim-basket" command="--add" data-needs-js hidden>Add to basket</button>
+      <output id="sim-basket">0 in basket</output>
+    </div>
+    <dialog id="sim-remove" aria-labelledby="sim-remove-title">
+      <div class="flow">
+        <p class="invoker-demo__title" id="sim-remove-title">Remove this address?</p>
+        <div class="row">
+          <button type="button" commandfor="sim-remove" command="close" value="keep">Keep it</button>
+          <button type="button" class="is-primary" commandfor="sim-remove" command="close" value="remove">Remove</button>
+        </div>
+      </div>
+    </dialog>
+    <div id="sim-delivery" popover><p>Order before 3pm for next-day delivery.</p></div>
+    <p class="status" data-status role="status">Press things.</p>
+  </InvokerDemo>
+</div>
+
+<style is:global>
+  @layer components {
+    @scope (.invoker-demo) {
+      fieldset { margin: 0; padding: var(--space-s) var(--space-m); border: 1px solid var(--demo-line); min-inline-size: 0; }
+      legend { font-weight: 600; padding-inline: var(--space-xs); }
+      fieldset label { display: inline-block; margin-inline-end: var(--space-m); }
+    }
+  }
+</style>
+
+<script>
+  const supported = "commandForElement" in HTMLButtonElement.prototype;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-sim-demo]")) {
+    root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const basket = root.querySelector<HTMLOutputElement>("#sim-basket")!;
+    let inBasket = 0;
+
+    basket.addEventListener("command", (event) => {
+      if ((event as Event & { command: string }).command === "--add") basket.textContent = `${++inBasket} in basket`;
+    });
+
+    const runAsFallback = (button: HTMLButtonElement) => {
+      const target = document.getElementById(button.getAttribute("commandfor")!) as HTMLDialogElement;
+      const command = button.getAttribute("command")!;
+      const value = button.getAttribute("value") ?? undefined;
+      if (command === "show-modal") target.showModal();
+      else if (command === "close") target.close(value);
+      else if (command === "toggle-popover") target.togglePopover();
+      else if (command.startsWith("--")) {
+        const synthetic = new Event("command", { cancelable: true });
+        Object.assign(synthetic, { command, source: button });
+        target.dispatchEvent(synthetic);
+      }
+    };
+
+    // Cancelling the click stops the native command, which is how an old browser is faked
+    root.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button[commandfor]");
+        if (!button) return;
+        const mode = root.querySelector<HTMLInputElement>('input[name="sim-mode"]:checked')!.value;
+        if (mode === "real") {
+          status.textContent = supported
+            ? "Native: the browser did that itself."
+            : "This page's fallback script did that.";
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (mode === "fallback") {
+          runAsFallback(button);
+          status.textContent = "Simulated old browser: a script did that.";
+        } else {
+          status.textContent = "Click received. Nothing happened: both attributes were ignored.";
+        }
+      },
+      true,
+    );
+
+    status.textContent = "Pick a behaviour, then press things.";
+    root.querySelectorAll('input[name="sim-mode"]').forEach((radio) =>
+      radio.addEventListener("change", () => (status.textContent = "Behaviour changed. Press things.")),
+    );
+  }
+</script>

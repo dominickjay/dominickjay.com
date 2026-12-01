@@ -1,0 +1,161 @@
+---
+interface Props {
+  /** Prefix for ids, so two instances on a page can't collide */
+  id: string;
+  title: string;
+  /** The wiring line: who says what to whom */
+  verb?: string;
+  target?: string;
+}
+
+const { id, title, verb, target } = Astro.props;
+---
+
+<section class="invoker-demo" aria-labelledby={`${id}-title`}>
+  <div class="invoker-demo__head">
+    <p class="invoker-demo__title" id={`${id}-title`}>{title}</p>
+    {verb && (
+      <p class="invoker-demo__wiring" aria-hidden="true">
+        <code>button</code><span class="invoker-demo__verb">{verb}</span><code>{target}</code>
+      </p>
+    )}
+  </div>
+  <div class="invoker-demo__body flow">
+    <slot />
+  </div>
+</section>
+
+<style is:global>
+  /* @scope does the scoping, so Astro's own attribute scoping is switched off */
+  @layer components {
+    @scope (.invoker-demo) {
+      :scope {
+        --demo-surface: var(--color-light);
+        --demo-ink: var(--color-dark);
+        --demo-ink-soft: color-mix(in srgb, var(--color-dark) 80%, var(--color-light));
+        --demo-line: var(--color-dark);
+        --demo-wash: var(--color-surface-2);
+
+        min-inline-size: 0;
+        margin-block: var(--space-xl);
+        background: var(--demo-surface);
+        border: 1px solid var(--demo-line);
+        color: var(--demo-ink);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--demo-ink);
+        outline-offset: 2px;
+      }
+
+      .invoker-demo__head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-s) var(--space-m);
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-m);
+        border-block-end: 1px solid var(--demo-line);
+      }
+      .invoker-demo__title { font-family: var(--font-heading); font-size: 1.25rem; margin: 0; }
+      .invoker-demo__body { padding: var(--space-m); }
+
+      /* Inline code only: code inside a Shiki <pre> keeps the theme's own look */
+      :not(pre) > code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        background: var(--demo-wash);
+        padding: 0.1em 0.35em;
+      }
+
+      .invoker-demo__wiring {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+      }
+      .invoker-demo__wiring code { border: 1px solid var(--demo-line); background: none; }
+      .invoker-demo__verb {
+        position: relative;
+        padding: 0 1.1rem 0 0.7rem;
+        border-block-end: 2px solid var(--demo-line);
+      }
+      .invoker-demo__verb::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 0;
+        inset-block-end: -5px;
+        border: 4px solid transparent;
+        border-inline-start: 7px solid var(--demo-line);
+        border-inline-end: 0;
+      }
+
+      [hidden] { display: none !important; }
+
+      /* The site's global button rule sets a heading font, so buttons are restyled here */
+      button {
+        font: inherit;
+        font-weight: 600;
+        letter-spacing: normal;
+        min-block-size: 2.75rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--demo-line);
+        background: var(--demo-surface);
+        color: var(--demo-ink);
+        cursor: pointer;
+      }
+      button:hover { background: var(--demo-wash); }
+      button.is-primary { background: var(--demo-ink); color: var(--demo-surface); }
+      button[aria-pressed="true"] { background: var(--demo-ink); color: var(--demo-surface); }
+
+      .row { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; }
+
+      label { cursor: pointer; }
+      input[type="checkbox"], input[type="radio"] { accent-color: var(--color-feature); }
+      input[type="number"], input[type="text"] {
+        font: inherit;
+        min-block-size: 2.75rem;
+        padding-inline: var(--space-s);
+        border: 1px solid var(--demo-line);
+        background: var(--color-light);
+        color: var(--demo-ink);
+      }
+
+      .status {
+        margin: 0;
+        min-block-size: 1lh;
+        font-family: var(--font-base);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--demo-ink-soft);
+        overflow-wrap: anywhere;
+      }
+
+      .log {
+        margin: 0;
+        padding: var(--space-m);
+        list-style: none;
+        min-block-size: 7rem;
+        background: var(--color-surface);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        overflow-wrap: anywhere;
+      }
+
+      dialog, [popover] {
+        background: var(--demo-surface);
+        color: var(--demo-ink);
+        border: 1px solid var(--demo-line);
+      }
+      dialog { inline-size: min(23rem, calc(100vw - 2rem)); padding: var(--space-l); margin: auto !important; }
+      dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+      [popover] { padding: var(--space-s); max-inline-size: min(18rem, calc(100vw - 2rem)); }
+
+      /* Both clear 4.5:1 (about 6 and 7:1) on the cream surface. The "Native" and "Not in…" wording means colour isn't the only cue. */
+      .yes { font-weight: 600; color: #1f6b3a; }
+      .no { font-weight: 600; color: #a31f1f; }
+    }
+  }
+</style>

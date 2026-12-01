@@ -1,0 +1,78 @@
+---
+import InvokerDemo from "./InvokerDemo.astro";
+
+const items = [
+  { id: "demo-mug", name: "Enamel mug", label: "mug", value: 1 },
+  { id: "demo-towel", name: "Linen tea towel", label: "tea towel", value: 2 },
+];
+---
+
+<div data-stepper-demo>
+  <InvokerDemo id="invoker-stepper" title="Try it: two steppers, one listener" verb="--increment" target="#demo-mug">
+    {items.map((item) => (
+      <div class="qty-line">
+        <span>{item.name}</span>
+        <div class="qty">
+          <button type="button" commandfor={item.id} command="--decrement" aria-label={`One fewer ${item.label}`} data-needs-js hidden>−</button>
+          <input id={item.id} type="number" value={item.value} min="0" max="10" aria-label={`${item.name} quantity`} />
+          <button type="button" commandfor={item.id} command="--increment" aria-label={`One more ${item.label}`} data-needs-js hidden>+</button>
+        </div>
+      </div>
+    ))}
+    <p class="status" data-total role="status">3 items in the basket.</p>
+  </InvokerDemo>
+</div>
+
+<style is:global>
+  @layer components {
+    @scope (.invoker-demo) {
+      .qty-line {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-s);
+        align-items: center;
+        padding-block: 1rem;
+        --flow-space: 0;
+        border-block-end: 1px solid color-mix(in srgb, var(--demo-line) 25%, transparent);
+      }
+      .invoker-demo__body:has(> .qty-line:first-child) { padding-block-start: 0; }
+      .qty { display: flex; gap: var(--space-xs); align-items: center; }
+      .qty input { inline-size: 4.5rem; text-align: center; }
+      .qty button { min-inline-size: 2.75rem; padding-inline: 0; }
+    }
+  }
+</style>
+
+<script>
+  type CommandEvent = Event & { command: string };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-stepper-demo]")) {
+    root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+
+    const inputs = [...root.querySelectorAll<HTMLInputElement>(".qty input")];
+    const total = root.querySelector<HTMLElement>("[data-total]")!;
+    const update = () => {
+      const count = inputs.reduce((sum, input) => sum + (Number(input.value) || 0), 0);
+      total.textContent = `${count} ${count === 1 ? "item" : "items"} in the basket.`;
+    };
+
+    // "command" doesn't bubble, so delegate in the capture phase
+    root.addEventListener(
+      "command",
+      (event) => {
+        const input = event.target as HTMLInputElement;
+        if (!input.matches(".qty input")) return;
+
+        const { command } = event as CommandEvent;
+        if (command === "--increment") input.stepUp();
+        else if (command === "--decrement") input.stepDown();
+        else return;
+
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      },
+      true,
+    );
+    inputs.forEach((input) => input.addEventListener("input", update));
+  }
+</script>

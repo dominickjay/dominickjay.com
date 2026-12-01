@@ -1,0 +1,70 @@
+---
+/**
+ * Support banner plus the fallback script from the post. Include once per page.
+ * The script runs only where the browser doesn't know command / commandfor.
+ */
+---
+
+<div class="prose-notice" data-variant="note" data-invoker-support role="status">
+  <div class="prose-notice__eyebrow">Invoker commands</div>
+  <div class="prose-notice__body">
+    <p data-message>JavaScript is off. The demos below still work if your browser knows invoker commands.</p>
+  </div>
+</div>
+
+<script>
+  const supported = "commandForElement" in HTMLButtonElement.prototype;
+
+  const banner = document.querySelector<HTMLElement>("[data-invoker-support]");
+  if (banner) {
+    banner.dataset.variant = supported ? "tip" : "danger";
+    banner.querySelector(".prose-notice__eyebrow")!.textContent = supported ? "Supported" : "Not supported";
+    banner.querySelector("[data-message]")!.textContent = supported
+      ? "You lucky duck! Your browser supports invoker commands, so the demos below run on the real thing."
+      : "Oh dear, your browser doesn't support invoker commands, so the demos run on the fallback script further down.";
+  }
+
+  if (!supported) {
+    // Popovers: hand them to popovertarget so the browser still does the work
+    const popoverActions: Record<string, string> = {
+      "toggle-popover": "toggle",
+      "show-popover": "show",
+      "hide-popover": "hide",
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("button[commandfor]").forEach((button) => {
+      const action = popoverActions[button.getAttribute("command") ?? ""];
+      if (!action) return;
+      button.setAttribute("popovertarget", button.getAttribute("commandfor")!);
+      button.setAttribute("popovertargetaction", action);
+    });
+
+    // Dialogs and custom commands: one delegated listener
+    document.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>("button[commandfor]");
+      if (!button || button.disabled || event.defaultPrevented) return;
+
+      const target = document.getElementById(button.getAttribute("commandfor")!) as
+        | (HTMLDialogElement & { requestClose?: (value?: string) => void })
+        | null;
+      const command = button.getAttribute("command");
+      if (!target || !command) return;
+
+      const value = button.getAttribute("value") ?? undefined;
+
+      if (command === "show-modal") {
+        if (!target.open) target.showModal();
+      } else if (command === "close") {
+        if (target.open) target.close(value);
+      } else if (command === "request-close") {
+        if (!target.open) return;
+        if (target.requestClose) target.requestClose(value);
+        else target.close(value); // older browsers: no cancel event
+      } else if (command.startsWith("--")) {
+        const synthetic = new Event("command", { cancelable: true });
+        Object.assign(synthetic, { command, source: button });
+        target.dispatchEvent(synthetic);
+      }
+    });
+  }
+</script>

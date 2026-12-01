@@ -1,0 +1,105 @@
+---
+import InvokerDemo from "./InvokerDemo.astro";
+
+const features = [
+  { name: "<dialog>", min: [37, 98, 15.4] },
+  { name: "popovertarget", min: [114, 125, 17] },
+  { name: "commandfor", min: [135, 144, 26.2] },
+  { name: "request-close", min: [139, 144, 26.2] },
+];
+const fields = [
+  { id: "v-chrome", label: "Chrome / Edge", value: 130, step: 1 },
+  { id: "v-firefox", label: "Firefox", value: 140, step: 1 },
+  { id: "v-safari", label: "Safari / iOS", value: 18.6, step: 0.1 },
+];
+---
+
+<div data-audience-demo>
+  <InvokerDemo id="invoker-audience" title="Check your analytics">
+    <p data-needs-js hidden>Enter the oldest versions you actually care about.</p>
+    <div class="row" data-needs-js hidden>
+      {fields.map((f) => (
+        <label class="field">
+          {f.label}
+          <input type="number" data-version value={f.value} min="1" step={f.step} inputmode={f.step < 1 ? "decimal" : "numeric"} />
+        </label>
+      ))}
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Needs (Chrome · Firefox · Safari)</th><th data-needs-js hidden>Your audience</th></tr>
+        </thead>
+        <tbody>
+          {features.map((f) => (
+            <tr data-min={f.min.join(",")} data-name={f.name}>
+              <td><code>{f.name}</code></td>
+              <td class="num">{f.min.join(" · ")}</td>
+              <td data-result data-needs-js hidden></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="status" data-verdict role="status">Compare your oldest versions with the middle column.</p>
+    <p class="status">Edge follows Chrome's numbers, except for <code>&lt;dialog&gt;</code>, which starts at Edge 79. On iOS 17 to 18.2, tapping outside a popover didn't close it.</p>
+  </InvokerDemo>
+</div>
+
+<style is:global>
+  @layer components {
+    @scope (.invoker-demo) {
+      .field { display: grid; gap: var(--space-xs); font-weight: 600; }
+      .field input { inline-size: 8rem; }
+      .table-scroll { overflow-x: auto; }
+      table { inline-size: 100%; border-collapse: collapse; font-size: 0.93rem; }
+      th, td {
+        text-align: start;
+        vertical-align: top;
+        padding: var(--space-s) var(--space-s) var(--space-s) 0;
+        border-block-end: 1px solid color-mix(in srgb, var(--demo-line) 25%, transparent);
+      }
+      th { border-block-end: 2px solid var(--demo-line); }
+      td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      td code { white-space: nowrap; }
+    }
+  }
+</style>
+
+<script>
+  const browsers = ["Chrome/Edge", "Firefox", "Safari"];
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-audience-demo]")) {
+    root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+
+    const inputs = [...root.querySelectorAll<HTMLInputElement>("[data-version]")];
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+    const rows = [...root.querySelectorAll<HTMLElement>("tr[data-min]")];
+
+    const check = () => {
+      const have = inputs.map((input) => parseFloat(input.value));
+      if (have.some(Number.isNaN)) {
+        verdict.textContent = "Fill in all three versions.";
+        rows.forEach((row) => (row.querySelector("[data-result]")!.textContent = ""));
+        return;
+      }
+      let summary = "";
+      for (const row of rows) {
+        const need = row.dataset.min!.split(",").map(Number);
+        const short = browsers.filter((_, i) => have[i] < need[i]);
+        const cell = row.querySelector<HTMLElement>("[data-result]")!;
+        cell.textContent = short.length ? `Not in ${short.join(", ")}` : "Native";
+        cell.className = short.length ? "no" : "yes";
+        if (row.dataset.name === "commandfor") {
+          summary = short.length
+            ? `With those versions, commandfor needs the fallback for ${short.join(", ")}.`
+            : "With those versions, commandfor is native for everyone you listed.";
+        }
+      }
+      verdict.textContent = summary;
+    };
+
+    inputs.forEach((input) => input.addEventListener("input", check));
+    check();
+  }
+</script>

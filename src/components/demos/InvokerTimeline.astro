@@ -1,0 +1,88 @@
+---
+const start = Date.UTC(2022, 0, 1);
+const end = Date.UTC(2029, 0, 1);
+const pct = (y: number, m: number, d = 1) => ((Date.UTC(y, m - 1, d) - start) / (end - start)) * 100;
+
+const rows = [
+  { name: "<dialog>", note: "Newly Mar 2022 · Widely Sep 2024", from: pct(2022, 3), to: pct(2024, 9), expected: false },
+  { name: "popover", note: "Newly Jan 2025 · Widely expected Jul 2027", from: pct(2025, 1), to: pct(2027, 7), expected: true },
+  { name: "commandfor", note: "Newly Dec 2025 · Widely expected Jun 2028", from: pct(2025, 12, 12), to: pct(2028, 6, 12), expected: true },
+];
+const years = [2022, 2023, 2024, 2025, 2026, 2027, 2028];
+const today = Math.min(99.5, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
+const months = Math.floor((Date.now() - Date.UTC(2025, 11, 12)) / (1000 * 60 * 60 * 24 * 30.44));
+---
+
+<figure class="invoker-timeline" data-timeline style={`--today: ${today.toFixed(2)}`}>
+  {rows.map((row) => (
+    <div class="invoker-timeline__row">
+      <div class="invoker-timeline__name"><code>{row.name}</code><span>{row.note}</span></div>
+      <div class="invoker-timeline__track" aria-hidden="true">
+        <i class="newly" style={`--from: ${row.from.toFixed(2)}; --to: ${row.to.toFixed(2)}`}></i>
+        <i class:list={["widely", { expected: row.expected }]} style={`--from: ${row.to.toFixed(2)}`}></i>
+        <i class="today"></i>
+      </div>
+    </div>
+  ))}
+  <div class="invoker-timeline__axis" aria-hidden="true">
+    {years.map((y) => <span style={`--at: ${pct(y, 1).toFixed(2)}`}>{y}</span>)}
+  </div>
+  <figcaption>
+    Striped is the 30-month wait; solid is Widely available (pale where it's only expected). The vertical line marks today.
+    <span data-progress>
+      {months < 30
+        ? `Invoker commands are ${months} full months into their thirty.`
+        : "Invoker commands have passed their thirty months; check the current status."}
+    </span>
+  </figcaption>
+</figure>
+
+<style is:global>
+  @layer components {
+    .invoker-timeline {
+      --today: 70;
+      margin-block: var(--space-xl);
+    }
+    .invoker-timeline__row { margin-block-end: var(--space-m); }
+    .invoker-timeline__name {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 var(--space-m);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .invoker-timeline__name code { font-size: 1em; }
+    .invoker-timeline__track {
+      position: relative;
+      block-size: 1.15rem;
+      background: var(--color-surface-2);
+    }
+    .invoker-timeline__track i { position: absolute; inset-block: 0; inset-inline-start: calc(var(--from) * 1%); }
+    .invoker-timeline__track .newly {
+      inline-size: calc((var(--to) - var(--from)) * 1%);
+      background: repeating-linear-gradient(135deg, var(--color-dark) 0 3px, transparent 3px 7px);
+    }
+    .invoker-timeline__track .widely { inset-inline-end: 0; background: var(--color-dark); }
+    .invoker-timeline__track .widely.expected { background: color-mix(in srgb, var(--color-dark) 30%, transparent); }
+    .invoker-timeline__track .today {
+      inset-inline-start: calc(var(--today) * 1%);
+      inline-size: 2px;
+      inset-block: -3px;
+      background: var(--color-feature);
+    }
+    .invoker-timeline__axis {
+      position: relative;
+      block-size: 1.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .invoker-timeline__axis span {
+      position: absolute;
+      inset-inline-start: calc(var(--at) * 1%);
+      border-inline-start: 1px solid color-mix(in srgb, var(--color-dark) 40%, transparent);
+      padding-inline-start: 0.2rem;
+    }
+    .invoker-timeline figcaption { margin-block-start: var(--space-s); font-size: 0.9rem; }
+  }
+</style>

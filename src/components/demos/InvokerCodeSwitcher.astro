@@ -1,0 +1,97 @@
+---
+import { Code } from "astro:components";
+import domTheme from "../../styles/dom-shiki-theme.json";
+import InvokerDemo from "./InvokerDemo.astro";
+
+const panels = [
+  {
+    name: "vanilla",
+    label: "Vanilla JS",
+    lang: "js",
+    code: `const dialog = document.getElementById('filters');
+
+document.querySelector('[data-open-filters]')
+  .addEventListener('click', () => dialog.showModal());
+
+dialog.querySelector('[data-close-filters]')
+  .addEventListener('click', () => dialog.close());`,
+  },
+  {
+    name: "alpine",
+    label: "Alpine",
+    lang: "html",
+    code: `<div x-data>
+  <button type="button" @click="$refs.filters.showModal()">
+    Filter products
+  </button>
+
+  <dialog x-ref="filters">
+    <button type="button" @click="$refs.filters.close()">Close</button>
+  </dialog>
+</div>`,
+  },
+  {
+    name: "invokers",
+    label: "Invoker commands",
+    lang: "html",
+    code: `<button type="button" commandfor="filters" command="show-modal">
+  Filter products
+</button>
+
+<dialog id="filters" aria-labelledby="filters-title">
+  <h2 id="filters-title">Filter products</h2>
+  <button type="button" commandfor="filters" command="close">Close</button>
+</dialog>`,
+  },
+];
+---
+
+<div id="invoker-switcher" data-invoker-switcher>
+  <InvokerDemo id="invoker-switcher-demo" title="The same job, three ways" verb="--show-alpine" target="#invoker-switcher">
+    <div class="row" data-needs-js hidden>
+      {panels.map((p, i) => (
+        <button type="button" commandfor="invoker-switcher" command={`--show-${p.name}`} data-tab={p.name} aria-pressed={String(i === 0)}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+    {panels.map((p) => (
+      <div data-panel={p.name}>
+        <p class="panel-label">{p.label}</p>
+        <Code code={p.code} lang={p.lang} theme={domTheme as any} />
+      </div>
+    ))}
+    <p class="status" data-needs-js hidden>
+      Those tabs are invoker commands too: each one sends a custom command to the box around them.
+    </p>
+  </InvokerDemo>
+</div>
+
+<style is:global>
+  @layer components {
+    @scope (.invoker-demo) {
+      .panel-label { font-family: var(--font-heading); margin: 0 0 var(--space-s); }
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-invoker-switcher]")!;
+  const show = (name: string) => {
+    root.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== name;
+      // With JavaScript the tabs name each panel, so the label is redundant
+      panel.querySelector<HTMLElement>(".panel-label")!.hidden = true;
+    });
+    root.querySelectorAll<HTMLElement>("[data-tab]").forEach((tab) =>
+      tab.setAttribute("aria-pressed", String(tab.dataset.tab === name)),
+    );
+  };
+
+  root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+  root.addEventListener("command", (event) => {
+    const command = (event as Event & { command: string }).command;
+    if (command.startsWith("--show-")) show(command.slice("--show-".length));
+  });
+  show("vanilla");
+</script>

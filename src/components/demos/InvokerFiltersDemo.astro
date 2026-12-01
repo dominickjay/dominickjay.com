@@ -1,0 +1,83 @@
+---
+import InvokerDemo from "./InvokerDemo.astro";
+---
+
+<div data-filters-demo>
+  <InvokerDemo id="invoker-filters" title="Try it: filters" verb="show-modal" target="#demo-filters">
+    <div class="row">
+      <button type="button" class="is-primary" commandfor="demo-filters" command="show-modal">Filter products</button>
+      <label data-needs-js hidden>
+        <input type="checkbox" data-guard /> Let Cancel refuse once if there are unapplied changes
+      </label>
+    </div>
+    <p class="status" data-result role="status">No filters applied.</p>
+
+    <dialog id="demo-filters" aria-labelledby="demo-filters-title">
+      <div class="flow">
+        <p class="invoker-demo__title" id="demo-filters-title">Filter products</p>
+        <label style="display: block"><input type="checkbox" name="stock" value="In stock" /> In stock</label>
+        <label style="display: block"><input type="checkbox" name="sale" value="On sale" /> On sale</label>
+        <p class="status" data-warning role="status"></p>
+        <div class="row">
+          <button type="button" class="is-primary" commandfor="demo-filters" command="close" value="apply">Apply filters</button>
+          <button type="button" commandfor="demo-filters" command="request-close">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <p class="status" data-needs-js hidden>What the dialog heard:</p>
+    <ol class="log" data-log role="log" aria-label="Dialog event log" data-needs-js hidden>
+      <li>Nothing yet. Open the filters.</li>
+    </ol>
+  </InvokerDemo>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-filters-demo]")) {
+    root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+
+    const dialog = root.querySelector<HTMLDialogElement>("dialog")!;
+    const boxes = [...dialog.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const log = root.querySelector<HTMLElement>("[data-log]")!;
+    const warning = root.querySelector<HTMLElement>("[data-warning]")!;
+    const result = root.querySelector<HTMLElement>("[data-result]")!;
+    const guard = root.querySelector<HTMLInputElement>("[data-guard]")!;
+
+    let saved = boxes.map((box) => box.checked);
+    let warned = false;
+    let untouched = true;
+
+    const note = (line: string) => {
+      if (untouched) { log.textContent = ""; untouched = false; }
+      const item = document.createElement("li");
+      item.textContent = line;
+      log.append(item);
+      while (log.children.length > 6) log.firstElementChild!.remove();
+    };
+    const clearWarning = () => { warned = false; warning.textContent = ""; };
+
+    dialog.addEventListener("command", (event) => note(`command: ${(event as Event & { command: string }).command}`));
+    dialog.addEventListener("cancel", (event) => {
+      const dirty = boxes.some((box, i) => box.checked !== saved[i]);
+      if (guard.checked && dirty && !warned) {
+        event.preventDefault();
+        warned = true;
+        warning.textContent = "Changes not applied. Cancel again to throw them away.";
+        note("cancel: refused with preventDefault()");
+      } else {
+        note("cancel");
+      }
+    });
+    dialog.addEventListener("close", () => {
+      const value = dialog.returnValue;
+      note(`close: returnValue "${value}"`);
+      dialog.returnValue = ""; // it's sticky, so clear it for next time
+      if (value === "apply") saved = boxes.map((box) => box.checked);
+      else boxes.forEach((box, i) => (box.checked = saved[i]));
+      const on = boxes.filter((box) => box.checked).map((box) => box.value);
+      result.textContent = on.length ? `Applied: ${on.join(", ")}.` : "No filters applied.";
+      clearWarning();
+    });
+    boxes.forEach((box) => box.addEventListener("change", clearWarning));
+  }
+</script>

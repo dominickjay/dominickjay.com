@@ -1,0 +1,100 @@
+---
+import InvokerDemo from "./InvokerDemo.astro";
+---
+
+<div data-gotcha-demo>
+  <InvokerDemo id="invoker-gotcha" title="Try it: spot the difference" verb="toggle-popover" target="#code-help">
+    <form data-form class="flow">
+      <div class="row">
+        <label for="discount">Discount code</label>
+        <input id="discount" type="text" name="discount" value="WINTER10" />
+      </div>
+      <div class="row">
+        <button data-no-type commandfor="code-help" command="toggle-popover">Help (no type)</button>
+        <button data-has-type type="button" commandfor="code-help" command="toggle-popover">Help (type="button")</button>
+      </div>
+      <div id="code-help" class="code-help" popover aria-labelledby="code-help-title">
+        <div class="flow">
+          <div class="code-help__head">
+            <p class="invoker-demo__title" id="code-help-title">Discount codes</p>
+            <button type="button" class="code-help__close" commandfor="code-help" command="hide-popover" aria-label="Close">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <p>Codes are printed on your last receipt.</p>
+        </div>
+      </div>
+    </form>
+    <p class="status" data-status role="status">Press each one.</p>
+  </InvokerDemo>
+</div>
+
+<style is:global>
+  @layer components {
+    @scope (.invoker-demo) {
+      /* A popover is "auto", so Esc and a click outside already close it. Centre it like a modal. */
+      .code-help[popover] {
+        position: fixed;
+        inset: 50% auto auto 50%;
+        margin: 0;
+        translate: -50% -50%;
+        inline-size: min(23rem, calc(100vw - 2rem));
+        padding: var(--space-l);
+      }
+      .code-help__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-m);
+      }
+      .code-help__close {
+        flex: none;
+        inline-size: 2.75rem;
+        padding: 0;
+        font-size: 1.5rem;
+        line-height: 1;
+        /* Pull it into the corner of the padding box */
+        margin: calc(var(--space-s) * -1) calc(var(--space-s) * -1) 0 0;
+        border-color: transparent;
+        background: transparent;
+      }
+      .code-help__close:hover { border-color: var(--demo-line); }
+      .code-help::backdrop { background: rgb(0 0 0 / 0.55); }
+    }
+  }
+</style>
+
+<script>
+  const supported = "commandForElement" in HTMLButtonElement.prototype;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-gotcha-demo]")) {
+    const form = root.querySelector<HTMLFormElement>("[data-form]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const help = root.querySelector<HTMLElement>("#code-help")!;
+    let submitted = false;
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault(); // this demo stops the form going anywhere
+      submitted = true;
+      const noType = (event.submitter as HTMLElement | null)?.hasAttribute("data-no-type");
+      status.textContent =
+        noType && !supported
+          ? "The form submitted. Your browser doesn't know commandfor, so that was an ordinary submit button."
+          : "The form submitted (this demo stops it going anywhere).";
+    });
+
+    root.querySelector("[data-no-type]")!.addEventListener("click", () => {
+      help.togglePopover(false); // start from closed so the result below is honest
+      submitted = false;
+      setTimeout(() => {
+        if (submitted) return;
+        status.textContent = help.matches(":popover-open")
+          ? "The popover opened and nothing was submitted."
+          : "Nothing happened: no popover and no submit.";
+      }, 50);
+    });
+    root.querySelector("[data-has-type]")!.addEventListener("click", () => {
+      status.textContent = "Popover toggled, form left alone.";
+    });
+  }
+</script>
