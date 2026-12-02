@@ -82,7 +82,7 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
             </button>
             {item.genre && <span class="ranked__sub">{item.genre}</span>}
           </span>
-          {item.plays > 0 && <span class="ranked__meta eyebrow">{playsLabel(item.plays)}</span>}
+          {item.plays > 0 && <span class="ranked__meta ranked__meta--note">{playsLabel(item.plays)}</span>}
         </li>
       ))}
     </ol>

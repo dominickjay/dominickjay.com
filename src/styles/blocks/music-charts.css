@@ -77,7 +77,7 @@
       white-space: nowrap;
     }
 
-    /* Plays on the tracks list read like the artist name beneath the title */
+    /* Plays read like the secondary line under a title */
     .ranked__meta--note {
       font-family: var(--font-base);
       font-size: 14px;
