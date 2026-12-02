@@ -40,10 +40,6 @@ export const SECONDARY_NAVIGATION = [
     href: "/books",
     label: "Reading",
   },
-  {
-    href: "/music",
-    label: "Music",
-  },
 ];
 
 /** Combined for footer and any flat nav consumers */
