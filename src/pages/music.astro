@@ -27,7 +27,7 @@ let artists: Array<{
   image?: Array<{ "#text": string; size?: string }>;
   info?: { image?: Array<{ "#text": string }> };
 }> = [];
-let tracks: Array<{ name: string; artist: string; title: string; plays?: number }> = [];
+let tracks: Array<{ name: string; artist: string; title: string; plays?: number; image?: string }> = [];
 
 if (cache?.topTracksJson) {
   try {
@@ -39,10 +39,12 @@ if (cache?.topTracksJson) {
         name?: string;
         artist?: { "#text"?: string; name?: string } | string;
         playcount?: string;
+        image?: Array<{ "#text"?: string }>;
       }) => ({
         name: t.name ?? "",
         title: t.name ?? "",
         plays: t.playcount ? Number(t.playcount) : undefined,
+        image: t.image?.[0]?.["#text"] || undefined,
         artist:
           typeof t.artist === "string"
             ? t.artist

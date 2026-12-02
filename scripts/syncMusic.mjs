@@ -92,16 +92,27 @@ async function getCoverArtUrl(artist, album) {
     }
     return null;
   };
+  // Names as Last.fm and ListenBrainz print them often differ from
+  // MusicBrainz: joined artists ("A, B & C") and bracketed subtitles
+  // ("The Beatles (The White Album)"), so retry with simpler forms
+  const artists = [...new Set([artist, artist.split(/,| & | feat\.? | x /i)[0].trim()])];
+  const albums = [...new Set([album, album.replace(/\s*[([].*?[)\]]/g, "").trim()])];
   try {
-    const query = `releasegroup:"${album}" AND artist:"${artist}"`;
-    const res = await mb(
-      `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
-    );
-    const first = res?.ok ? (await res.json())?.["release-groups"]?.[0] : null;
-    if (!first || (first.score ?? 0) < 90) return "";
-    const url = `https://coverartarchive.org/release-group/${first.id}/front-500`;
-    const head = await fetch(url, { method: "HEAD", redirect: "follow" });
-    return head.ok ? url : "";
+    for (const a of artists) {
+      for (const al of albums) {
+        if (!a || !al) continue;
+        const query = `releasegroup:"${al}" AND artist:"${a}"`;
+        const res = await mb(
+          `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
+        );
+        const first = res?.ok ? (await res.json())?.["release-groups"]?.[0] : null;
+        if (!first || (first.score ?? 0) < 90) continue;
+        const url = `https://coverartarchive.org/release-group/${first.id}/front-500`;
+        const head = await fetch(url, { method: "HEAD", redirect: "follow" });
+        if (head.ok) return url;
+      }
+    }
+    return "";
   } catch (_) {
     return "";
   }
@@ -309,24 +320,49 @@ const countBy = (items, keyOf) => {
     const key = keyOf(item);
     const group = groups.get(key) ?? { item, count: 0 };
     group.count++;
-    if (!group.item.artistMbid && item.artistMbid) group.item = item;
+    const missingMbid = !group.item.artistMbid && item.artistMbid;
+    const missingArt = !group.item.image?.length && item.image?.length;
+    if (missingMbid || missingArt) group.item = item;
     groups.set(key, group);
   }
   return [...groups.values()].sort((a, b) => b.count - a.count);
 };
 
+// Cover for a track's album: the one ListenBrainz matched, else a name lookup.
+// Tracks on the same album share one lookup.
+const albumArt = new Map();
+async function getTrackImage(item) {
+  const existing = item.image?.[0]?.["#text"];
+  if (existing) return existing;
+  const album = item.album?.["#text"]?.trim();
+  if (!album) return "";
+  const key = albumKey(item.artist["#text"], album);
+  if (!albumArt.has(key)) {
+    albumArt.set(key, await getCoverArtUrl(item.artist["#text"], album));
+  }
+  return albumArt.get(key);
+}
+
+const rankedTracks = countBy(
+  scrobbles.filter((t) => t.name && t.artist?.["#text"]),
+  (t) => `${normalise(t.artist["#text"])}::${normalise(t.name)}`,
+).slice(0, 20);
+
 const topTracksJson = JSON.stringify({
   toptracks: {
-    track: countBy(
-      scrobbles.filter((t) => t.name && t.artist?.["#text"]),
-      (t) => `${normalise(t.artist["#text"])}::${normalise(t.name)}`,
-    )
-      .slice(0, 20)
-      .map(({ item, count }) => ({
-        name: item.name,
-        artist: { name: item.artist["#text"] },
-        playcount: String(count),
-      })),
+    track: await (async () => {
+      const tracks = [];
+      for (const { item, count } of rankedTracks) {
+        const image = await getTrackImage(item);
+        tracks.push({
+          name: item.name,
+          artist: { name: item.artist["#text"] },
+          playcount: String(count),
+          image: image ? [{ size: "extralarge", "#text": image }] : [],
+        });
+      }
+      return tracks;
+    })(),
   },
 });
 
