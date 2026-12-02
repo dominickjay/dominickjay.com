@@ -22,7 +22,7 @@ export default defineConfig({
   site: env.BASE_URL ?? "https://dominickjay.com",
   image: {
     // Artist photos and album covers on the music page
-    domains: ["assets.fanart.tv", "lastfm-img.freetls.fastly.net", "cdn-images.dzcdn.net"],
+    domains: ["assets.fanart.tv", "lastfm-img.freetls.fastly.net", "cdn-images.dzcdn.net", "coverartarchive.org"],
   },
   markdown: {
     remarkPlugins: [remarkModifiedTime],

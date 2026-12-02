@@ -48,22 +48,61 @@ const normalise = (value) =>
 
 const albumKey = (artist, album) => `${normalise(artist)}::${normalise(album)}`;
 
+// Last.fm gates user.getRecentTracks behind Pro, so read the week from
+// ListenBrainz and reshape each listen like a Last.fm scrobble
 async function getWeekScrobbles() {
   const from = Math.floor(Date.now() / 1000) - WEEK_SECONDS;
   const scrobbles = [];
-  let page = 1;
-  let totalPages = 1;
-  do {
-    const url = `https://ws.audioscrobbler.com/2.0/?method=user.getRecentTracks&user=${LAST_FM_USER}&from=${from}&limit=200&page=${page}&api_key=${apiKey}&format=json`;
-    const data = await fetch(url).then((r) => r.json());
-    if (data?.error) throw new Error(`Last.fm recent tracks: ${data.message}`);
-    const tracks = data?.recenttracks?.track ?? [];
-    scrobbles.push(...(Array.isArray(tracks) ? tracks : [tracks]));
-    totalPages = Number(data?.recenttracks?.["@attr"]?.totalPages ?? 1);
-    page++;
-  } while (page <= totalPages);
-  // The now playing track has no date and isn't a finished scrobble yet
-  return scrobbles.filter((t) => !t?.["@attr"]?.nowplaying);
+  let maxTs = Math.floor(Date.now() / 1000) + 60;
+  for (;;) {
+    const url = `https://api.listenbrainz.org/1/user/${LISTENBRAINZ_USER}/listens?min_ts=${from}&max_ts=${maxTs}&count=1000`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`ListenBrainz listens: HTTP ${res.status}`);
+    const listens = (await res.json())?.payload?.listens ?? [];
+    for (const l of listens) {
+      const meta = l.track_metadata ?? {};
+      const mapping = meta.mbid_mapping ?? {};
+      const art =
+        mapping.caa_release_mbid && mapping.caa_id
+          ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-500.jpg`
+          : "";
+      scrobbles.push({
+        name: meta.track_name,
+        artist: { "#text": meta.artist_name },
+        album: { "#text": meta.release_name ?? "" },
+        image: art ? [{ "#text": art }] : [],
+      });
+    }
+    if (listens.length < 1000) break;
+    maxTs = listens[listens.length - 1].listened_at;
+  }
+  return scrobbles;
+}
+
+// Cover Art Archive front cover for an album by name, via MusicBrainz.
+// MusicBrainz allows ~1 request/second, so wait it out when it says so.
+async function getCoverArtUrl(artist, album) {
+  const mb = async (url) => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const res = await fetch(url, { headers: { "User-Agent": MUSICBRAINZ_UA } });
+      if (res.status !== 503) return res;
+      await new Promise((r) => setTimeout(r, (Number(res.headers.get("retry-after")) || 1) * 1000 + 250));
+    }
+    return null;
+  };
+  try {
+    const query = `releasegroup:"${album}" AND artist:"${artist}"`;
+    const res = await mb(
+      `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
+    );
+    const first = res?.ok ? (await res.json())?.["release-groups"]?.[0] : null;
+    if (!first || (first.score ?? 0) < 90) return "";
+    const url = `https://coverartarchive.org/release-group/${first.id}/front-500`;
+    const head = await fetch(url, { method: "HEAD", redirect: "follow" });
+    return head.ok ? url : "";
+  } catch (_) {
+    return "";
+  }
 }
 
 async function getLibraryTrackCounts() {
@@ -151,30 +190,39 @@ async function getTopAlbums(scrobbles, limit = 10) {
     });
   }
 
-  return albums.sort((a, b) => b.listens - a.listens).slice(0, limit);
+  const top = albums.sort((a, b) => b.listens - a.listens).slice(0, limit);
+  for (const album of top) {
+    if (!album.image) album.image = await getCoverArtUrl(album.artist, album.name);
+  }
+  return top;
 }
 
 const [topTracksRes, topArtistsRes] = await Promise.all([
   fetch(
-    `https://ws.audioscrobbler.com/2.0/?method=user.getTopTracks&user=${LAST_FM_USER}&period=7day&api_key=${apiKey}&limit=20&format=json`,
+    `https://api.listenbrainz.org/1/stats/user/${LISTENBRAINZ_USER}/recordings?range=week&count=20`,
   ),
   fetch(
     `https://api.listenbrainz.org/1/stats/user/${LISTENBRAINZ_USER}/artists?range=week&count=20`,
   ),
 ]);
 
-const topTracksData = await topTracksRes.json();
-if (topTracksData?.error) {
-  console.error(
-    "Last.fm top tracks error:",
-    topTracksData.error,
-    topTracksData.message,
-  );
+// ListenBrainz returns 204 when stats have not been computed yet
+const topTracksData = topTracksRes.status === 204 ? null : await topTracksRes.json();
+if (!topTracksRes.ok) {
+  console.error("ListenBrainz top tracks error:", topTracksRes.status);
   process.exit(1);
 }
-const topTracksJson = JSON.stringify(topTracksData);
+// Same shape Last.fm's user.getTopTracks used, which the music page reads
+const topTracksJson = JSON.stringify({
+  toptracks: {
+    track: (topTracksData?.payload?.recordings ?? []).map((t) => ({
+      name: t.track_name,
+      artist: { name: t.artist_name },
+      playcount: String(t.listen_count ?? 0),
+    })),
+  },
+});
 
-// ListenBrainz returns 204 when stats have not been computed yet
 const topArtistsData = topArtistsRes.status === 204 ? null : await topArtistsRes.json();
 if (!topArtistsRes.ok) {
   console.error("ListenBrainz top artists error:", topArtistsRes.status);
