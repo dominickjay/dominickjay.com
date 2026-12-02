@@ -33,7 +33,7 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
           <span class="ranked__title">{track.title}</span>
           <span class="ranked__sub">{track.artist}</span>
         </span>
-        {track.plays ? <span class="ranked__meta eyebrow">{playsLabel(track.plays)}</span> : null}
+        {track.plays ? <span class="ranked__meta ranked__meta--note">{playsLabel(track.plays)}</span> : null}
       </li>
     ))
   }

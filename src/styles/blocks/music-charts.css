@@ -19,9 +19,9 @@
       border-radius: 6px;
       transition: background-color 0.2s ease;
 
+      /* Only rows with something to click (artists) react to hover */
       @media (hover: hover) and (pointer: fine) {
-        &:hover,
-        &:focus-within {
+        &:has(button):is(:hover, :focus-within) {
           background: color-mix(in srgb, currentColor 9%, transparent);
         }
       }
@@ -75,6 +75,14 @@
     /* Typography comes from the .eyebrow class on the element */
     .ranked__meta {
       white-space: nowrap;
+    }
+
+    /* Plays on the tracks list read like the artist name beneath the title */
+    .ranked__meta--note {
+      font-family: var(--font-base);
+      font-size: 14px;
+      font-style: italic;
+      opacity: 0.7;
     }
 
     /* Artist rows reuse the lineup item for the drawer wiring, but not its
