@@ -6,59 +6,30 @@ import {
   SECONDARY_NAVIGATION,
   EXTERNAL_NAVIGATION,
 } from "../consts";
-import FormattedDate from "../components/FormattedDate.astro";
-import NavLink from "../components/NavigationLink.astro";
 import SocialIcon from "../components/icons/SocialIcon.astro";
 import { getPublishedNotes, navWithoutNotes } from "../utils/notes";
-import { getVisiblePosts, sortByPubDateDesc } from "../utils/posts";
-
-const posts = await getVisiblePosts();
-
-const latestPost = sortByPubDateDesc(posts)[0];
 
 const notes = await getPublishedNotes();
 const primaryNav = navWithoutNotes(PRIMARY_NAVIGATION, notes.length > 0);
+
+const pathname = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
 ---
 
 <header
   class="header"
   x-cloak
-  x-data="{
-    openMenu: false,
-    headerWide: false,
-    timer: null,
-    toggleMenu() {
-      clearTimeout(this.timer);
-      if (this.headerWide) {
-        const wasOpen = this.openMenu;
-        this.openMenu = false;
-        this.timer = setTimeout(() => { this.headerWide = false; }, wasOpen ? 500 : 0);
-      } else {
-        this.headerWide = true;
-        this.timer = setTimeout(() => { this.openMenu = true; }, 250);
-      }
-    },
-    closeMenu() {
-      if (!this.headerWide && !this.openMenu) return;
-      clearTimeout(this.timer);
-      const wasOpen = this.openMenu;
-      this.openMenu = false;
-      this.timer = setTimeout(() => { this.headerWide = false; }, wasOpen ? 500 : 0);
-    },
-  }"
-  x-bind:class="{ 'header--open': headerWide }"
-  @keydown.escape="closeMenu()"
-  @click.outside="closeMenu()"
+  x-data="{ openMenu: false }"
+  @keydown.escape="openMenu = false"
+  @click.outside="openMenu = false"
 >
-  <div class="flex justify-between flex-wrap items-center w-full">
-    <div class="px-[16px] flex justify-between items-center flex-1">
-      <a
-        class="home-link h-fit flex items-center gap-x-[8px] overflow-hidden will-change-[width] hover:opacity-[0.85] transition ease-in-out duration-300"
-        style="font-family: var(--font-heading)"
-        href="/"
-        aria-label="Dominick Jay, home"
-      >
-        <svg
+  <a
+    class="header__home"
+    href="/"
+    aria-label="Dominick Jay, home"
+  >
+    <svg
           class="shrink-0 h-[20px] md:h-[24px] w-auto"
           width="29"
           height="24"
@@ -85,78 +56,81 @@ const primaryNav = navWithoutNotes(PRIMARY_NAVIGATION, notes.length > 0);
               fill="currentColor"></path>
           </g>
         </svg>
-        <span
-          class="logo-text hidden md:block"
-          style="font-family: var(--font-heading)">DOMINICK JAY</span
-        >
-      </a>
-      <div>
-        <button
-          @click="toggleMenu()"
-          class="menu-button cursor-pointer !leading-[inherit] before:content-none"
-        >
-          <span style="font-family: var(--font-heading)">MENU</span>
-        </button>
-      </div>
-    </div>
-    <div
-      class="menubar"
-      x-bind:class="{ 'menubar--open': openMenu }"
-      x-bind:aria-hidden="!openMenu"
-      x-bind:inert="!openMenu"
+    <span class="logo-text" style="font-family: var(--font-heading)">DOMINICK JAY</span>
+  </a>
+
+  <nav class="nav" aria-label="Main" x-bind:class="{ 'nav--open': openMenu }">
+    <button
+      type="button"
+      class="nav__toggle"
+      aria-label="Menu"
+      aria-controls="nav-menu"
+      x-bind:aria-expanded="openMenu"
+      @click="openMenu = !openMenu"
     >
-      <div class="menubar__inner">
-      {
-        latestPost && (
-          <div class="menubar__col menubar__col--latest">
-            <a
-              class="menubar__card item"
-              href={`/writing/${latestPost.id}/`}
-            >
-              <span class="menubar__card-meta">
-                <FormattedDate date={latestPost.data.pubDate} />
-              </span>
-              <span class="menubar__card-title">{latestPost.data.title}</span>
-              {
-                latestPost.data.description && (
-                  <span class="menubar__card-desc">
-                    {latestPost.data.description}
-                  </span>
-                )
-              }
-            </a>
-          </div>
-        )
-      }
-      <nav class="menubar__col menubar__col--pages" aria-label="Pages">
-        <p class="menubar__heading eyebrow">Pages</p>
-        <ul class="stacked" style="--gutter: 0">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        {
+          [4, 12, 20].flatMap((cy) =>
+            [4, 12, 20].map((cx) => (
+              <circle
+                cx={cx}
+                cy={cy}
+                r="2"
+                fill="currentColor"
+                class:list={[
+                  "nav__dot",
+                  (cx === 12) !== (cy === 12) ? "nav__dot--edge" : "",
+                ]}
+              />
+            ))
+          )
+        }
+      </svg>
+    </button>
+
+    <div class="nav__menu" id="nav-menu" x-bind:inert="!openMenu">
+      <div class="nav__menu-inner">
+        <ul class="nav__primary">
           {
             primaryNav.map((item) => (
-              <li class="item">
-                <NavLink href={item.href}>{item.label}</NavLink>
+              <li>
+                <a
+                  class="nav__link"
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
               </li>
             ))
           }
         </ul>
-      </nav>
-      <nav class="menubar__col menubar__col--elsewhere" aria-label="Elsewhere">
-        <p class="menubar__heading eyebrow">Elsewhere</p>
-        <ul class="stacked" style="--gutter: 0">
+
+        <hr class="nav__divider" />
+
+        <p class="nav__eyebrow eyebrow">Elsewhere</p>
+        <ul class="nav__secondary">
           {
             SECONDARY_NAVIGATION.map((item) => (
-              <li class="item">
-                <NavLink href={item.href}>{item.label}</NavLink>
+              <li>
+                <a
+                  class="nav__link"
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
               </li>
             ))
           }
         </ul>
-        <ul class="menubar__social cluster" style="--gutter: var(--space-s)">
+
+        <ul class="nav__social">
           {
             EXTERNAL_NAVIGATION.map((item) => (
-              <li class="item">
+              <li>
                 <a
-                  class="menubar__social-link"
+                  class="nav__link"
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -170,8 +144,7 @@ const primaryNav = navWithoutNotes(PRIMARY_NAVIGATION, notes.length > 0);
             ))
           }
         </ul>
-      </nav>
       </div>
     </div>
-  </div>
+  </nav>
 </header>
