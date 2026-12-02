@@ -18,12 +18,9 @@ const formattedDate =
     <div class="flow" style="--flow-space: var(--space-m)">
       {
         date && (
-          <div class="last-updated" data-scramble-on-load>
-            <span data-scramble=`Last updated: ${formattedDate}` aria-hidden="true" />
-            <span class="sr-only">
-              Last updated:
-              <time datetime={date.toISOString()}>{formattedDate}</time>
-            </span>
+          <div class="last-updated eyebrow">
+            Last updated:
+            <time datetime={date.toISOString()}>{formattedDate}</time>
           </div>
         )
       }

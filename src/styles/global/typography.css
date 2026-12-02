@@ -139,19 +139,6 @@
       align-items: center;
     }
 
-    .last-updated {
-      display: block;
-      gap: var(--space-xs);
-      font-family: var(--font-mono);
-      font-size: 14px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(from r g b var(--color-dark), 0.6);
-      inline-size: fit-content;
-      block-size: 22px;
-      width: 100% !important;
-    }
-
     .eyebrow {
       font-family: var(--font-base);
       font-size: 16px;
@@ -160,6 +147,13 @@
       text-transform: none;
       color: inherit;
       font-weight: 400;
+    }
+
+    .last-updated {
+      display: block;
+      color: rgba(from r g b var(--color-dark), 0.6);
+      inline-size: fit-content;
+      width: 100% !important;
     }
 
     figcaption {

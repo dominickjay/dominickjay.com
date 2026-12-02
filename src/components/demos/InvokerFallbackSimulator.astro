@@ -33,9 +33,17 @@ import InvokerDemo from "./InvokerDemo.astro";
 <style is:global>
   @layer components {
     @scope (.invoker-demo) {
-      fieldset { margin: 0; padding: var(--space-s) var(--space-m); border: 1px solid var(--demo-line); min-inline-size: 0; }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-xs) var(--space-l);
+        margin: 0;
+        padding: var(--space-s) var(--space-m);
+        border: 1px solid var(--demo-line);
+        min-inline-size: 0;
+      }
       legend { font-weight: 600; padding-inline: var(--space-xs); }
-      fieldset label { display: inline-block; margin-inline-end: var(--space-m); }
     }
   }
 </style>
