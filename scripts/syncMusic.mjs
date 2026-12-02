@@ -69,6 +69,8 @@ async function getWeekScrobbles() {
       scrobbles.push({
         name: meta.track_name,
         artist: { "#text": meta.artist_name },
+        artistMbid:
+          meta.additional_info?.artist_mbids?.[0] ?? mapping.artist_mbids?.[0] ?? "",
         album: { "#text": meta.release_name ?? "" },
         image: art ? [{ "#text": art }] : [],
       });
@@ -197,43 +199,6 @@ async function getTopAlbums(scrobbles, limit = 10) {
   return top;
 }
 
-const [topTracksRes, topArtistsRes] = await Promise.all([
-  fetch(
-    `https://api.listenbrainz.org/1/stats/user/${LISTENBRAINZ_USER}/recordings?range=week&count=20`,
-  ),
-  fetch(
-    `https://api.listenbrainz.org/1/stats/user/${LISTENBRAINZ_USER}/artists?range=week&count=20`,
-  ),
-]);
-
-// ListenBrainz returns 204 when stats have not been computed yet
-const topTracksData = topTracksRes.status === 204 ? null : await topTracksRes.json();
-if (!topTracksRes.ok) {
-  console.error("ListenBrainz top tracks error:", topTracksRes.status);
-  process.exit(1);
-}
-// Same shape Last.fm's user.getTopTracks used, which the music page reads
-const topTracksJson = JSON.stringify({
-  toptracks: {
-    track: (topTracksData?.payload?.recordings ?? []).map((t) => ({
-      name: t.track_name,
-      artist: { name: t.artist_name },
-      playcount: String(t.listen_count ?? 0),
-    })),
-  },
-});
-
-const topArtistsData = topArtistsRes.status === 204 ? null : await topArtistsRes.json();
-if (!topArtistsRes.ok) {
-  console.error("ListenBrainz top artists error:", topArtistsRes.status);
-  process.exit(1);
-}
-const artists = (topArtistsData?.payload?.artists ?? []).map((a) => ({
-  name: a.artist_name,
-  mbid: a.artist_mbids?.[0] ?? a.artist_mbid ?? "",
-  playcount: String(a.listen_count ?? 0),
-}));
-
 function toImageArray(img) {
   if (!img) return [];
   return Array.isArray(img) ? img : [img];
@@ -335,6 +300,46 @@ try {
 } catch (e) {
   console.error("Week scrobbles failed:", e.message || e);
 }
+
+// ListenBrainz can take up to two weeks to fold imported listens into its
+// stats, so rank the week's listens directly. Same shape Last.fm returned.
+const countBy = (items, keyOf) => {
+  const groups = new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    const group = groups.get(key) ?? { item, count: 0 };
+    group.count++;
+    if (!group.item.artistMbid && item.artistMbid) group.item = item;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count);
+};
+
+const topTracksJson = JSON.stringify({
+  toptracks: {
+    track: countBy(
+      scrobbles.filter((t) => t.name && t.artist?.["#text"]),
+      (t) => `${normalise(t.artist["#text"])}::${normalise(t.name)}`,
+    )
+      .slice(0, 20)
+      .map(({ item, count }) => ({
+        name: item.name,
+        artist: { name: item.artist["#text"] },
+        playcount: String(count),
+      })),
+  },
+});
+
+const artists = countBy(
+  scrobbles.filter((t) => t.artist?.["#text"]),
+  (t) => normalise(t.artist["#text"]),
+)
+  .slice(0, 20)
+  .map(({ item, count }) => ({
+    name: item.artist["#text"],
+    mbid: item.artistMbid,
+    playcount: String(count),
+  }));
 
 // Deezer first for consistent square photos, then fanart.tv by MusicBrainz id
 async function getArtistImage(artist) {
