@@ -360,7 +360,7 @@ const bookLabel = `${book} by ${author}`;
     "@attr"?: { nowplaying?: boolean | string };
   } | null;
 
-  const POLL_INTERVAL_MS = 90000;
+  const POLL_INTERVAL_MS = 30000;
   let abortController: AbortController | null = null;
 
   function isNowPlaying(track: RecentTrack): boolean {

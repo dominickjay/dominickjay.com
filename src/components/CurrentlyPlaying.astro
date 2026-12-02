@@ -241,7 +241,7 @@ const { artistBannerUrl = "" } = Astro.props;
 
       init() {
         this.fetchTrack();
-        this._pollId = setInterval(() => this.fetchTrack(), 90000);
+        this._pollId = setInterval(() => this.fetchTrack(), 30000);
 
         // @ts-ignore Alpine magic
         this.$watch("artistName", (val: string) => {

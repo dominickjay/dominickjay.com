@@ -7,6 +7,16 @@
 
 const USER_AGENT = "dominickjay.com/1.0 (https://dominickjay.com)";
 
+/** MusicBrainz allows ~1 request/second and answers 503 + Retry-After beyond that. */
+async function mbFetch(url: string, retries = 3): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+    if (res.status !== 503 || attempt >= retries) return res;
+    const wait = Number(res.headers.get("retry-after")) || 1;
+    await new Promise((r) => setTimeout(r, wait * 1000 + 250));
+  }
+}
+
 export async function getMbidByArtistName(
   artistName: string
 ): Promise<string | null> {
@@ -55,9 +65,8 @@ export async function getReleaseGroupId({
 }): Promise<string | null> {
   try {
     if (releaseMbid?.trim()) {
-      const res = await fetch(
+      const res = await mbFetch(
         `https://musicbrainz.org/ws/2/release/${encodeURIComponent(releaseMbid.trim())}?inc=release-groups&fmt=json`,
-        { headers: { "User-Agent": USER_AGENT } },
       );
       if (res.ok) {
         const data = (await res.json()) as { "release-group"?: { id: string } };
@@ -67,9 +76,8 @@ export async function getReleaseGroupId({
     }
     if (!artist?.trim() || !album?.trim()) return null;
     const query = `releasegroup:"${album.trim()}" AND artist:"${artist.trim()}"`;
-    const res = await fetch(
+    const res = await mbFetch(
       `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
-      { headers: { "User-Agent": USER_AGENT } },
     );
     if (!res.ok) return null;
     const data = (await res.json()) as {
@@ -80,5 +88,36 @@ export async function getReleaseGroupId({
   } catch (err) {
     console.debug("[musicbrainz] release group error:", err);
     return null;
+  }
+}
+
+/**
+ * Cover Art Archive front cover for a release, or its release group when we
+ * only have names. Returns "" when MusicBrainz has no match or no art.
+ */
+export async function getCoverArtUrl({
+  releaseMbid,
+  artist,
+  album,
+}: {
+  releaseMbid?: string;
+  artist?: string;
+  album?: string;
+}): Promise<string> {
+  try {
+    let url = "";
+    if (releaseMbid?.trim()) {
+      url = `https://coverartarchive.org/release/${encodeURIComponent(releaseMbid.trim())}/front-500`;
+    } else {
+      const groupId = await getReleaseGroupId({ artist, album });
+      if (!groupId) return "";
+      url = `https://coverartarchive.org/release-group/${groupId}/front-500`;
+    }
+    // Not every release has art, so confirm before handing the URL out
+    const res = await fetch(url, { method: "HEAD", redirect: "follow" });
+    return res.ok ? url : "";
+  } catch (err) {
+    console.debug("[musicbrainz] cover art error:", err);
+    return "";
   }
 }
