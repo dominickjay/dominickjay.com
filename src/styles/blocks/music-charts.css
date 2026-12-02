@@ -110,18 +110,5 @@
       align-content: start;
       gap: var(--space-s);
     }
-
-    .chart__head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-s);
-    }
-
-    .chart__count {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      opacity: 0.6;
-    }
   }
 }

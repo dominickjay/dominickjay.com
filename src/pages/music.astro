@@ -126,28 +126,19 @@ if (apiKey && fanartApiKey) {
         <div class="music-layout">
           {albums.length > 0 && (
             <section class="chart" aria-labelledby="albums-heading">
-              <div class="chart__head">
-                <h2 class="eyebrow" id="albums-heading">Albums of the last week</h2>
-                <span class="chart__count">{albums.length} albums</span>
-              </div>
+              <h2 class="eyebrow" id="albums-heading">Albums of the last week</h2>
               <AlbumsList albums={albums} />
             </section>
           )}
 
           <div class="music-layout__charts">
             <section class="chart" aria-labelledby="tracks-heading">
-              <div class="chart__head">
-                <h2 class="eyebrow" id="tracks-heading">Top tracks</h2>
-                <span class="chart__count">{tracks.length} tracks</span>
-              </div>
+              <h2 class="eyebrow" id="tracks-heading">Top tracks</h2>
               <RankedTracks tracks={tracks} />
             </section>
 
             <section class="chart" aria-labelledby="artists-heading">
-              <div class="chart__head">
-                <h2 class="eyebrow" id="artists-heading">Top artists</h2>
-                <span class="chart__count">{Math.min(artists.length, 10)} artists</span>
-              </div>
+              <h2 class="eyebrow" id="artists-heading">Top artists</h2>
               <ArtistLineup artists={artists.slice(0, 10)} variant="rows" />
             </section>
           </div>
