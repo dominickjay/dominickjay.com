@@ -8,6 +8,7 @@ interface Ranked {
 }
 
 export interface Props {
+  variant?: "lineup" | "rows";
   artists: Array<{
     name: string;
     playcount?: string;
@@ -18,7 +19,8 @@ export interface Props {
   }>;
 }
 
-const { artists } = Astro.props;
+const { artists, variant = "lineup" } = Astro.props;
+const rows = variant === "rows";
 
 // Last.fm serves a grey star for artists it has no photo of
 const PLACEHOLDER_HASH = "2a96cbd8b46e442fc41c2b86b821562f";
@@ -42,15 +44,50 @@ const items = artists.map((artist) => {
 });
 
 const hasImages = items.map((item) => Boolean(item.src));
+const hasMedia = !rows && hasImages.some(Boolean);
 
 const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"}`;
 ---
 
 <div
   class="artist-lineup"
-  data-media={hasImages.some(Boolean) ? "" : undefined}
+  data-media={hasMedia ? "" : undefined}
   x-data="artistLineup"
 >
+  {rows ? (
+    <ol class="ranked" role="list">
+      {items.map((item, i) => (
+        <li
+          class="ranked__row artist-lineup__item"
+          data-image={item.src}
+          data-fallback={item.color}
+        >
+          <span class="ranked__rank">{i + 1}</span>
+          <span
+            class="ranked__thumb ranked__thumb--round"
+            aria-hidden="true"
+            style={`--thumb-color: ${item.color}`}
+          >
+            {item.src && (
+              <Image src={item.src} alt="" loading="lazy" width={96} height={96} />
+            )}
+          </span>
+          <span class="ranked__main">
+            <button
+              type="button"
+              class="ranked__title"
+              aria-haspopup="dialog"
+              @click={`open(${i})`}
+            >
+              {item.name}
+            </button>
+            {item.genre && <span class="ranked__sub">{item.genre}</span>}
+          </span>
+          {item.plays > 0 && <span class="ranked__meta">{playsLabel(item.plays)}</span>}
+        </li>
+      ))}
+    </ol>
+  ) : (
   <ol class="artist-lineup__list" role="list">
     {
       items.map((item, i) => (
@@ -81,9 +118,10 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
       ))
     }
   </ol>
+  )}
 
   {
-    hasImages.some(Boolean) && (
+    hasMedia && (
       <div
         class="artist-lineup__media"
         aria-hidden="true"

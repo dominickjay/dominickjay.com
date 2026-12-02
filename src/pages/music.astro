@@ -7,7 +7,7 @@ import CurrentlyPlaying from "../components/CurrentlyPlaying.astro";
 import { sanityClient } from "sanity:client";
 import { getRecentTracks, getArtistInfo } from "../lib/lastfm";
 import { getArtistArt } from "../lib/fanart";
-import TracksList from "../components/TracksList.astro";
+import RankedTracks from "../components/RankedTracks.astro";
 import AlbumsList from "../components/AlbumsList.astro";
 
 const CACHE_ID = "global-music-cache";
@@ -27,7 +27,7 @@ let artists: Array<{
   image?: Array<{ "#text": string; size?: string }>;
   info?: { image?: Array<{ "#text": string }> };
 }> = [];
-let tracks: Array<{ name: string; artist: string; title: string }> = [];
+let tracks: Array<{ name: string; artist: string; title: string; plays?: number }> = [];
 
 if (cache?.topTracksJson) {
   try {
@@ -38,9 +38,11 @@ if (cache?.topTracksJson) {
     (t: {
         name?: string;
         artist?: { "#text"?: string; name?: string } | string;
+        playcount?: string;
       }) => ({
         name: t.name ?? "",
         title: t.name ?? "",
+        plays: t.playcount ? Number(t.playcount) : undefined,
         artist:
           typeof t.artist === "string"
             ? t.artist
@@ -120,23 +122,34 @@ if (apiKey && fanartApiKey) {
       >
         {/* Hidden for now: <FeaturedAlbum /> */}
         <CurrentlyPlaying artistBannerUrl={artistBannerUrl || undefined} />
+        <h1 class="visually-hidden">On rotation</h1>
         <div class="music-layout">
-          <div class="stacked" style="--gutter: 12px">
-            <h1 class="eyebrow">Artists from the Last Week</h1>
-            <ArtistLineup artists={artists.slice(0, 10)} />
-          </div>
+          {albums.length > 0 && (
+            <section class="chart" aria-labelledby="albums-heading">
+              <div class="chart__head">
+                <h2 class="eyebrow" id="albums-heading">Albums of the last week</h2>
+                <span class="chart__count">{albums.length} albums</span>
+              </div>
+              <AlbumsList albums={albums} />
+            </section>
+          )}
 
           <div class="music-layout__charts">
-            {albums.length > 0 && (
-              <aside class="music-layout__sidebar stacked" style="--gutter: 8px">
-                <h2 class="eyebrow">Top 10 Albums of the Last Week</h2>
-                <AlbumsList albums={albums} />
-              </aside>
-            )}
-            <aside class="music-layout__sidebar stacked" style="--gutter: 8px">
-              <h2 class="eyebrow">Top 10 Tracks of the Last Week</h2>
-              <TracksList tracks={tracks} />
-            </aside>
+            <section class="chart" aria-labelledby="tracks-heading">
+              <div class="chart__head">
+                <h2 class="eyebrow" id="tracks-heading">Top tracks</h2>
+                <span class="chart__count">{tracks.length} tracks</span>
+              </div>
+              <RankedTracks tracks={tracks} />
+            </section>
+
+            <section class="chart" aria-labelledby="artists-heading">
+              <div class="chart__head">
+                <h2 class="eyebrow" id="artists-heading">Top artists</h2>
+                <span class="chart__count">{Math.min(artists.length, 10)} artists</span>
+              </div>
+              <ArtistLineup artists={artists.slice(0, 10)} variant="rows" />
+            </section>
           </div>
         </div>
       </div>
