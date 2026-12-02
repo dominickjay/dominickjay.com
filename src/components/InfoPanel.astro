@@ -1,9 +1,9 @@
 ---
-import { getLatestTrack } from "../lib/lastfm";
+import { getLatestTrack } from "../lib/listenbrainz";
 import { getCurrentlyReadingBook } from "../lib/hardcover";
 
 const [latestTrack, currentBook] = await Promise.all([
-  getLatestTrack(import.meta.env.LAST_FM_API_KEY),
+  getLatestTrack(),
   getCurrentlyReadingBook(import.meta.env.HARDCOVER_TOKEN),
 ]);
 

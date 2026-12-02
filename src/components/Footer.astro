@@ -1,6 +1,6 @@
 ---
 import { MAIN_NAVIGATION, EXTERNAL_NAVIGATION } from "../consts";
-import { getLatestTrack } from "../lib/lastfm";
+import { getLatestTrack } from "../lib/listenbrainz";
 import { getCurrentlyReadingBook } from "../lib/hardcover";
 import { getPublishedNotes, navWithoutNotes } from "../utils/notes";
 import { getVisiblePosts } from "../utils/posts";
@@ -17,7 +17,7 @@ const lastTendedDate = new Date(
 );
 
 const [latestTrack, currentBook] = await Promise.all([
-  getLatestTrack(import.meta.env.LAST_FM_API_KEY),
+  getLatestTrack(),
   getCurrentlyReadingBook(import.meta.env.HARDCOVER_TOKEN),
 ]);
 

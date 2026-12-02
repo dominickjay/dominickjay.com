@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createClient } from "@sanity/client";
 
 const LAST_FM_USER = "zerosandones217";
+const LISTENBRAINZ_USER = "zerosandones217";
 const projectId = process.env.SANITY_PROJECT_ID?.trim();
 const dataset = process.env.SANITY_DATASET?.trim();
 const token = process.env.SANITY_API_TOKEN?.trim();
@@ -158,7 +159,7 @@ const [topTracksRes, topArtistsRes] = await Promise.all([
     `https://ws.audioscrobbler.com/2.0/?method=user.getTopTracks&user=${LAST_FM_USER}&period=7day&api_key=${apiKey}&limit=20&format=json`,
   ),
   fetch(
-    `https://ws.audioscrobbler.com/2.0/?method=user.getTopArtists&user=${LAST_FM_USER}&period=7day&api_key=${apiKey}&limit=20&format=json`,
+    `https://api.listenbrainz.org/1/stats/user/${LISTENBRAINZ_USER}/artists?range=week&count=20`,
   ),
 ]);
 
@@ -173,16 +174,17 @@ if (topTracksData?.error) {
 }
 const topTracksJson = JSON.stringify(topTracksData);
 
-const topArtistsData = await topArtistsRes.json();
-if (topArtistsData?.error) {
-  console.error(
-    "Last.fm top artists error:",
-    topArtistsData.error,
-    topArtistsData.message,
-  );
+// ListenBrainz returns 204 when stats have not been computed yet
+const topArtistsData = topArtistsRes.status === 204 ? null : await topArtistsRes.json();
+if (!topArtistsRes.ok) {
+  console.error("ListenBrainz top artists error:", topArtistsRes.status);
   process.exit(1);
 }
-const artists = topArtistsData?.topartists?.artist ?? [];
+const artists = (topArtistsData?.payload?.artists ?? []).map((a) => ({
+  name: a.artist_name,
+  mbid: a.artist_mbids?.[0] ?? a.artist_mbid ?? "",
+  playcount: String(a.listen_count ?? 0),
+}));
 
 function toImageArray(img) {
   if (!img) return [];
@@ -264,8 +266,9 @@ try {
 
 const enrichedArtists = await Promise.all(
   artists.map(async (a) => {
+    const mbid = a.mbid?.trim() || (await getMbidByArtistName(a.name));
     const [image, genre] = await Promise.all([
-      a.mbid?.trim() ? getArtistArtFromFanart(a.mbid) : null,
+      mbid ? getArtistArtFromFanart(mbid) : null,
       getArtistGenre(a.name),
     ]);
     return {

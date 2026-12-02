@@ -1,22 +1,26 @@
 import type { APIRoute } from 'astro';
-import { getRecentTracks } from '../../lib/lastfm';
+import { getLatestTrack } from '../../lib/listenbrainz';
 
 export const prerender = false;
 
+/**
+ * Latest ListenBrainz track, returned in the Last.fm recenttracks shape
+ * that the client-side pollers already read.
+ */
 export const GET: APIRoute = async () => {
   try {
-    const lastFmApiKey = import.meta.env.LAST_FM_API_KEY;
-    if (!lastFmApiKey) {
-      return new Response(JSON.stringify({ error: 'Missing Last.fm API key' }), {
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-    }
+    const latest = await getLatestTrack();
+    const track = latest
+      ? [
+          {
+            name: latest.name,
+            artist: { '#text': latest.artist },
+            '@attr': latest.isPlaying ? { nowplaying: 'true' } : undefined,
+          },
+        ]
+      : [];
 
-    const data = await getRecentTracks(lastFmApiKey);
-    return new Response(JSON.stringify(data), {
+    return new Response(JSON.stringify({ recenttracks: { track } }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
