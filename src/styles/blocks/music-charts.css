@@ -1,0 +1,122 @@
+@layer components {
+  /* Ranked rows shared by the tracks and artists charts */
+  @scope (.ranked) {
+    :scope {
+      display: grid;
+      gap: var(--space-xs);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ranked__row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-s);
+      padding: var(--space-xs) var(--space-s);
+      background: color-mix(in srgb, currentColor 5%, transparent);
+      border-radius: 6px;
+      transition: background-color 0.2s ease;
+
+      /* Only rows with something to click (artists) react to hover */
+      @media (hover: hover) and (pointer: fine) {
+        &:has(button):is(:hover, :focus-within) {
+          background: color-mix(in srgb, currentColor 9%, transparent);
+        }
+      }
+    }
+
+    .ranked__thumb {
+      inline-size: 48px;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: var(--thumb-color, currentColor);
+      border-radius: 4px;
+
+      img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    .ranked__thumb--round {
+      border-radius: 50%;
+    }
+
+    .ranked__main {
+      display: grid;
+      min-inline-size: 0;
+    }
+
+    .ranked__title {
+      font-family: var(--font-base);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: start;
+    }
+
+    .ranked__sub {
+      font-family: var(--font-base);
+      font-size: 14px;
+      font-style: italic;
+      opacity: 0.7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Typography comes from the .eyebrow class on the element */
+    .ranked__meta {
+      white-space: nowrap;
+    }
+
+    /* Plays read like the secondary line under a title */
+    .ranked__meta--note {
+      font-family: var(--font-base);
+      font-size: 14px;
+      font-style: italic;
+      opacity: 0.7;
+    }
+
+    /* Artist rows reuse the lineup item for the drawer wiring, but not its
+       per-artist colours, hover nudge or flex layout */
+    .ranked__row.artist-lineup__item {
+      display: grid;
+      color: inherit;
+      padding: var(--space-xs) var(--space-s);
+
+      &:hover {
+        padding-inline-start: var(--space-s);
+      }
+    }
+
+    /* Artist rows: the name opens the drawer */
+    button.ranked__title {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  @scope (.chart) {
+    :scope {
+      display: grid;
+      align-content: start;
+      gap: var(--space-s);
+    }
+  }
+}

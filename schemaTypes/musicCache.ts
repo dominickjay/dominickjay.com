@@ -20,7 +20,13 @@ export const musicCache = defineType({
       name: 'recentArtistsJson',
       title: 'Recent Artists JSON',
       type: 'text',
-      description: 'Raw JSON from Last.fm user.getTopArtists',
+      description: 'Top artists from ListenBrainz (Last.fm-shaped JSON)',
+    }),
+    defineField({
+      name: 'topAlbumsJson',
+      title: 'Top Albums JSON',
+      type: 'text',
+      description: 'Albums at least half played this week, built from user.getRecentTracks',
     }),
   ],
 })

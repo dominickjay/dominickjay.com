@@ -1,5 +1,4 @@
 import { LASTFM_USER } from "../consts";
-import { ttlCached } from "./ttl-cache";
 
 export interface LastFmAlbum {
   name: string;
@@ -46,6 +45,16 @@ export interface LastFmArtist {
 export interface LastFmTopTrack {
   name: string;
   url: string;
+}
+
+export interface LastFmTag {
+  name: string;
+  url: string;
+}
+
+export interface LastFmTrackInfo {
+  tags: LastFmTag[];
+  info: any;
 }
 
 export interface LastFmResponse {
@@ -217,32 +226,21 @@ export async function enrichAlbumsWithImages(albums: LastFmAlbum[], apiKey: stri
   return enrichedAlbums;
 }
 
-export interface LatestTrack {
-  name: string;
-  artist: string;
-  isPlaying: boolean;
-}
-
-/** Most recent scrobble. One request, shared across callers for 30s. */
-export function getLatestTrack(apiKey?: string): Promise<LatestTrack | null> {
-  if (!apiKey?.trim()) return Promise.resolve(null);
-  return ttlCached("lastfm:latest-track", 30_000, async () => {
-    try {
-      const response = await fetch(
-        lastfmUrl("user.getrecenttracks", { user: LASTFM_USER, limit: 1 }, apiKey),
-      );
-      const data = (await response.json()) as LastFmResponse;
-      const track = data?.recenttracks?.track?.[0];
-      if (!track) return null;
-      const nowPlaying: unknown = track["@attr"]?.nowplaying;
-      return {
-        name: track.name,
-        artist: track.artist?.["#text"] ?? "",
-        isPlaying: nowPlaying === true || String(nowPlaying) === "true",
-      };
-    } catch (error) {
-      console.error("Error fetching latest track:", error);
-      return null;
+export async function getTrackInfo(artist: string, track: string, apiKey: string): Promise<LastFmTrackInfo> {
+  try {
+    const response = await fetch(
+      lastfmUrl("track.getInfo", { artist, track, user: LASTFM_USER }, apiKey),
+    );
+    const data = await response.json();
+    if (data.error) {
+      console.error("Last.fm API error:", data.message);
+      return { tags: [], info: null };
     }
-  });
+    const tag = data.track?.toptags?.tag;
+    const tags: LastFmTag[] = Array.isArray(tag) ? tag : tag ? [tag] : [];
+    return { tags, info: data.track || null };
+  } catch (error) {
+    console.error(`Error fetching track info for ${artist} - ${track}:`, error);
+    return { tags: [], info: null };
+  }
 }
