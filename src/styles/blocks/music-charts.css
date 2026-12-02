@@ -11,7 +11,7 @@
 
     .ranked__row {
       display: grid;
-      grid-template-columns: 2ch 48px minmax(0, 1fr) auto;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
       align-items: center;
       column-gap: var(--space-s);
       padding: var(--space-xs) var(--space-s);
@@ -25,14 +25,6 @@
           background: color-mix(in srgb, currentColor 9%, transparent);
         }
       }
-    }
-
-    .ranked__rank {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      text-align: end;
-      opacity: 0.6;
-      font-variant-numeric: tabular-nums;
     }
 
     .ranked__thumb {
@@ -80,11 +72,9 @@
       white-space: nowrap;
     }
 
+    /* Typography comes from the .eyebrow class on the element */
     .ranked__meta {
-      font-family: var(--font-mono);
-      font-size: 13px;
       white-space: nowrap;
-      opacity: 0.8;
     }
 
     /* Artist rows reuse the lineup item for the drawer wiring, but not its
