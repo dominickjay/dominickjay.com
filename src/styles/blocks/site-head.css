@@ -24,18 +24,3 @@
 		}
 	}
 }
-
-@supports (animation-timeline: scroll()) {
-	.logo-text {
-		transition: opacity 0.3s ease-in-out;
-		animation: logo-text-visibility ease-in-out both;
-		animation-timeline: scroll();
-		animation-range: 0 50vh;
-	}
-}
-
-@keyframes logo-text-visibility {
-	to {
-		opacity: 0;
-	}
-}
