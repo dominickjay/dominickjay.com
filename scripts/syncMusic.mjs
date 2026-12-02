@@ -204,6 +204,30 @@ async function getArtistArtFromFanart(mbid) {
   return null;
 }
 
+// Deezer has a photo for most artists, including small ones, and needs no key.
+// It matches by name, so only accept a result whose name is the same artist.
+const sameName = (a, b) =>
+  a.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") ===
+  b.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+async function getArtistArtFromDeezer(artistName) {
+  const q = artistName?.trim();
+  if (!q) return null;
+  try {
+    const url = `https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=5`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const match = (data?.data ?? []).find((a) => sameName(a.name ?? "", q));
+    const photo = match?.picture_xl?.trim();
+    // Deezer serves an empty-name placeholder when an artist has no photo
+    if (!photo || photo.includes("/artist//")) return null;
+    return [{ "#text": photo, size: "large" }];
+  } catch (_) {
+    return null;
+  }
+}
+
 const MUSICBRAINZ_UA =
   "dominickjay.com-syncMusic/1.0 (https://dominickjay.com)";
 
@@ -264,11 +288,18 @@ try {
   console.error("Week scrobbles failed:", e.message || e);
 }
 
+// Deezer first for consistent square photos, then fanart.tv by MusicBrainz id
+async function getArtistImage(artist) {
+  const deezer = await getArtistArtFromDeezer(artist.name);
+  if (deezer) return deezer;
+  const mbid = artist.mbid?.trim() || (await getMbidByArtistName(artist.name));
+  return mbid ? getArtistArtFromFanart(mbid) : null;
+}
+
 const enrichedArtists = await Promise.all(
   artists.map(async (a) => {
-    const mbid = a.mbid?.trim() || (await getMbidByArtistName(a.name));
     const [image, genre] = await Promise.all([
-      mbid ? getArtistArtFromFanart(mbid) : null,
+      getArtistImage(a),
       getArtistGenre(a.name),
     ]);
     return {
