@@ -74,7 +74,9 @@ If you've used `popovertarget`, this is the same idea, but a bit further down th
 
 ## The dialog
 
-Apply uses `close` with a value. Cancel uses `request-close`. The difference matters: `close` just shuts the thing, while `request-close` fires a `cancel` event first (the same one Esc fires) and you get a chance to say no.
+Below you can see a filters dialog, the kind you'd find on a product listing. It has two buttons at the bottom, Apply and Cancel. Both close it, but they've got different commands.
+
+Apply uses `close`, which shuts the dialog immediately and stores the button's value as `returnValue`, so your code can tell Apply apart from everything else. Cancel uses `request-close`, which behaves like pressing Esc. The dialog fires a cancel event first, and if your code calls `preventDefault()` on it for example to ask "discard your changes?", the dialog stays open.
 
 <InvokerFiltersDemo />
 
@@ -98,8 +100,7 @@ const filters = document.getElementById('filters');
 
 filters.addEventListener('close', () => {
   const applied = filters.returnValue === 'apply';
-  filters.returnValue = ''; // it's sticky, so clear it for next time
-  // ...apply the new filters, or put the checkboxes back
+  filters.returnValue = '';  
 });
 ```
 
