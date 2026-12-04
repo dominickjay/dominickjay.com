@@ -126,15 +126,6 @@
     }
   }
 
-<<<<<<< HEAD
-    .menubar__card-meta {
-      font-size: 0.875rem;
-      font-variant-caps: all-small-caps;
-      letter-spacing: 0.08em;
-      text-transform: none;
-      opacity: 0.7;
-      padding-block-start: var(--space-xs);
-=======
   .nav__divider {
     block-size: 1px;
     margin-block: var(--space-m);
@@ -157,7 +148,6 @@
       padding-block-end: var(--space-xs);
       font-size: 1rem;
       line-height: 1.2;
->>>>>>> main
     }
   }
 
