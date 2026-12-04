@@ -31,21 +31,34 @@ import InvokerFallbackSimulator from '../../components/demos/InvokerFallbackSimu
 
 Find a button, find a thing, link them up together. We've done this thousands of times, right? It's not hard, it's just there in every project, just waiting for someone change a data attribute and quietly break it.
 
+Here's the shape of it:
 
+```html
+<button type="button" data-target="#thing">Open</button>
 
-{/* TODO (Dom): your opening. A real component you've wired this way: a filters drawer, a mobile menu, a quick view on a Shopify build? */}
+<div id="thing" hidden>...</div>
+```
+
+```js
+document.querySelectorAll('[data-target]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const thing = document.querySelector(button.dataset.target);
+    if (thing) thing.hidden = !thing.hidden;
+  });
+});
+```
+
+Really, the only thing linking the button to the div is a string. It gets renamed? The `querySelector` returns `null`, the `if` is false, the click does nothing, and there's a horrific silent doom. No error, no warning, just silence. Let's see the same job using the Invoker Commands API.
 
 <InvokerCodeSwitcher />
 
-The third version has no script. The button says which element it's for (`commandfor`, an ID) and what to do to it (`command`). The Alpine version is already short, and I'm not going to pretend otherwise. The difference is that it needs Alpine to have arrived. The attributes need nothing but a browser that understands them.
+See the difference? Spoiler, it isn't the link. The button still names its element by ID (`commandfor`), so rename that ID and you once again those clicks are going straight to the void. What's gone is the bridge in between: the second version has no script. The button says which element it's for (`commandfor`) and what to do to it (`command`), and the browser just sorts out the rest.
 
-That last clause is doing a lot of work. We'll get to it.
-
-I've only built this in demos so far, not on a client site, so treat it as a first look rather than a verdict.
+The vanilla version is already pretty concise, but the different is that it needs your Javascript to have loaded, and also, we're all pretty guilty of naming things differently across projects, so it's not even like the value and handlers for  `data-target` are consistent across the web. With the Invoker version, the attributes are consistent everywhere and need nothing but a browser that understands them. It's not quite as simple as it sounds, but we'll get to that.
 
 ## Two attributes and a verb
 
-Only a `<button>` can do the invoking. The browser already knows a handful of verbs, and each stands in for a method you'd otherwise call yourself:
+First off, only a `<button>` can do the invoking, we can forget about all that nonsense about attaching click handlers to `div` elements or `a` links. The browser already knows a handful of verbs, and each stands in for a method you'd otherwise create yourself:
 
 | `command` | What it does | Instead of |
 | --- | --- | --- |
@@ -57,7 +70,7 @@ Only a `<button>` can do the invoking. The browser already knows a handful of ve
 | `toggle-popover` | Flips it | `togglePopover()` |
 | `--anything` | Fires a `command` event on the target | your own code |
 
-If you've used `popovertarget`, this is the same idea grown up. MDN calls `commandfor` a more general version of it.
+If you've used `popovertarget`, this is the same idea, but a bit further down the road. MDN calls `commandfor` a more general version of it.
 
 ## The dialog
 

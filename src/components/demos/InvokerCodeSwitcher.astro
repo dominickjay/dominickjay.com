@@ -7,47 +7,36 @@ const panels = [
   {
     name: "vanilla",
     label: "Vanilla JS",
-    lang: "js",
-    code: `const dialog = document.getElementById('filters');
-
-document.querySelector('[data-open-filters]')
-  .addEventListener('click', () => dialog.showModal());
-
-dialog.querySelector('[data-close-filters]')
-  .addEventListener('click', () => dialog.close());`,
-  },
-  {
-    name: "alpine",
-    label: "Alpine",
     lang: "html",
-    code: `<div x-data>
-  <button type="button" @click="$refs.filters.showModal()">
-    Filter products
-  </button>
+    code: `<button type="button" data-target="#thing">Open</button>
 
-  <dialog x-ref="filters">
-    <button type="button" @click="$refs.filters.close()">Close</button>
-  </dialog>
-</div>`,
+<div id="thing" hidden>...</div>
+
+<script>
+  document.querySelectorAll('[data-target]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const thing = document.querySelector(button.dataset.target);
+      if (thing) thing.hidden = !thing.hidden;
+    });
+  });
+</script>`,
   },
   {
     name: "invokers",
     label: "Invoker commands",
     lang: "html",
-    code: `<button type="button" commandfor="filters" command="show-modal">
-  Filter products
+    code: `<button type="button" commandfor="thing" command="toggle-popover">
+  Open
 </button>
 
-<dialog id="filters" aria-labelledby="filters-title">
-  <h2 id="filters-title">Filter products</h2>
-  <button type="button" commandfor="filters" command="close">Close</button>
-</dialog>`,
+<div id="thing" popover>...</div>`,
   },
 ];
+
 ---
 
 <div id="invoker-switcher" data-invoker-switcher>
-  <InvokerDemo id="invoker-switcher-demo" title="The same job, three ways" verb="--show-alpine" target="#invoker-switcher">
+  <InvokerDemo id="invoker-switcher-demo" title="The same job, two ways" verb="--show-vanilla" target="#invoker-switcher">
     <div class="row" data-needs-js hidden>
       {panels.map((p, i) => (
         <button type="button" commandfor="invoker-switcher" command={`--show-${p.name}`} data-tab={p.name} aria-pressed={String(i === 0)}>
@@ -61,7 +50,7 @@ dialog.querySelector('[data-close-filters]')
         <Code code={p.code} lang={p.lang} theme={domTheme as any} />
       </div>
     ))}
-    <p class="status" data-needs-js hidden>
+    <p class="status" data-native-only hidden>
       Those tabs are invoker commands too: each one sends a custom command to the box around them.
     </p>
   </InvokerDemo>
@@ -89,6 +78,10 @@ dialog.querySelector('[data-close-filters]')
   };
 
   root.querySelectorAll<HTMLElement>("[data-needs-js]").forEach((el) => (el.hidden = false));
+  // Only true where the browser handles the commands itself, not the fallback script
+  if ("commandForElement" in HTMLButtonElement.prototype) {
+    root.querySelectorAll<HTMLElement>("[data-native-only]").forEach((el) => (el.hidden = false));
+  }
   root.addEventListener("command", (event) => {
     const command = (event as Event & { command: string }).command;
     if (command.startsWith("--show-")) show(command.slice("--show-".length));
