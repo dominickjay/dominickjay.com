@@ -9,6 +9,7 @@ const { artistBannerUrl = "" } = Astro.props;
 <section
   class="currently-playing"
   aria-label="Currently playing"
+  x-cloak
   x-data={`currentlyPlaying(${JSON.stringify(artistBannerUrl)})`}
   :class="{ 'is-playing': nowPlaying }"
   :style="overlayStyle"
@@ -87,6 +88,7 @@ const { artistBannerUrl = "" } = Astro.props;
 <script>
   import { hashStringToHsl, rgbToHsl } from "../lib/color";
   import { extractImageColor } from "../lib/colorExtraction";
+  import { registerAlpineData } from "../lib/registerAlpineData";
 
   const toHttps = (url: string) =>
     url?.startsWith("http://") ? url.replace(/^http:\/\//i, "https://") : url;
@@ -112,9 +114,7 @@ const { artistBannerUrl = "" } = Astro.props;
     return `${days}d ago`;
   }
 
-  document.addEventListener("alpine:init", () => {
-    // @ts-ignore
-    window.Alpine.data("currentlyPlaying", (initialBannerUrl: string) => ({
+  registerAlpineData("currentlyPlaying", (initialBannerUrl: string) => ({
       track: null as Record<string, unknown> | null,
       trackInfo: null as Record<string, unknown> | null,
       loading: true,
@@ -390,5 +390,4 @@ const { artistBannerUrl = "" } = Astro.props;
         });
       },
     }));
-  });
 </script>

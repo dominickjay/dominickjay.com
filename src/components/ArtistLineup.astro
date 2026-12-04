@@ -231,6 +231,7 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
 
 <script>
   import { extractImageColor } from "../lib/colorExtraction";
+  import { registerAlpineData } from "../lib/registerAlpineData";
   import {
     contrastRatio,
     ensureContrast,
@@ -293,9 +294,7 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
       contrastRatio(rgb, BLACK) > contrastRatio(rgb, WHITE) ? "light" : "dark";
   }
 
-  document.addEventListener("alpine:init", () => {
-    // @ts-ignore
-    window.Alpine.data("artistLineup", () => ({
+  registerAlpineData("artistLineup", () => ({
       active: 0,
       // Each artist's colour, for the glow around the photo panel
       colors: [] as string[],
@@ -334,6 +333,5 @@ const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"
         }
         void tintDrawer(drawer);
       },
-    }));
-  });
+  }));
 </script>
