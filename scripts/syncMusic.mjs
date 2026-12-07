@@ -96,7 +96,15 @@ async function getCoverArtUrl(artist, album) {
   // MusicBrainz: joined artists ("A, B & C") and bracketed subtitles
   // ("The Beatles (The White Album)"), so retry with simpler forms
   const artists = [...new Set([artist, artist.split(/,| & | feat\.? | x /i)[0].trim()])];
-  const albums = [...new Set([album, album.replace(/\s*[([].*?[)\]]/g, "").trim()])];
+  // Release types tacked onto the title ("Cuckoo - EP") are not part of the
+  // MusicBrainz name
+  const albums = [
+    ...new Set([
+      album,
+      album.replace(/\s*[([].*?[)\]]/g, "").trim(),
+      album.replace(/\s+-\s+(EP|Single)$/i, "").trim(),
+    ]),
+  ];
   try {
     for (const a of artists) {
       for (const al of albums) {

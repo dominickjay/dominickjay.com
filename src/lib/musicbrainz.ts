@@ -75,16 +75,27 @@ export async function getReleaseGroupId({
       }
     }
     if (!artist?.trim() || !album?.trim()) return null;
-    const query = `releasegroup:"${album.trim()}" AND artist:"${artist.trim()}"`;
-    const res = await mbFetch(
-      `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      "release-groups"?: Array<{ id: string; score?: number }>;
-    };
-    const first = data?.["release-groups"]?.[0];
-    return first && (first.score ?? 0) >= 90 ? first.id : null;
+    // Release types tacked onto the title ("Cuckoo - EP") are not part of the
+    // MusicBrainz name
+    const titles = [
+      ...new Set([
+        album.trim(),
+        album.replace(/\s+-\s+(EP|Single)$/i, "").trim(),
+      ]),
+    ];
+    for (const title of titles) {
+      const query = `releasegroup:"${title}" AND artist:"${artist.trim()}"`;
+      const res = await mbFetch(
+        `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=1`,
+      );
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        "release-groups"?: Array<{ id: string; score?: number }>;
+      };
+      const first = data?.["release-groups"]?.[0];
+      if (first && (first.score ?? 0) >= 90) return first.id;
+    }
+    return null;
   } catch (err) {
     console.debug("[musicbrainz] release group error:", err);
     return null;
