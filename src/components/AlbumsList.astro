@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import { hashStringToHsl } from "../lib/color";
 
 export interface Props {
@@ -13,21 +12,84 @@ export interface Props {
 const { albums = [] } = Astro.props;
 ---
 
-<ol class="albums-grid" role="list">
-  {
-    albums.map((album) => (
-      <li class="albums-grid__card">
-        <div
-          class="albums-grid__cover"
-          style={`--album-color: ${hashStringToHsl(`${album.artist}${album.name}`)}`}
-        >
-          {album.image && (
-            <Image src={album.image} alt="" loading="lazy" width={300} height={300} />
-          )}
-        </div>
-        <p class="albums-grid__title">{album.name}</p>
-        <p class="albums-grid__artist">{album.artist}</p>
-      </li>
-    ))
-  }
-</ol>
+<div class="albums" data-albums>
+  <ol class="albums-grid" role="list" tabindex="0" aria-label="Albums of the last week">
+    {
+      albums.map((album, i) => (
+        <li class="albums-grid__card">
+          <div
+            class="albums-grid__cover"
+            style={`--album-color: ${hashStringToHsl(`${album.artist}${album.name}`)}`}
+          >
+            {album.image && (
+              <img
+                src={album.image}
+                alt=""
+                width="500"
+                height="500"
+                loading={i < 4 ? "eager" : "lazy"}
+                fetchpriority={i < 4 ? "high" : "auto"}
+                decoding="async"
+                draggable="false"
+              />
+            )}
+          </div>
+          <p class="albums-grid__title">{album.name}</p>
+          <p class="albums-grid__artist">{album.artist}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="albums__controls" hidden>
+    <button type="button" class="albums__button" data-dir="-1" aria-label="Scroll albums left">&larr;</button>
+    <button type="button" class="albums__button" data-dir="1" aria-label="Scroll albums right">&rarr;</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-albums]").forEach((root) => {
+    const list = root.querySelector<HTMLElement>(".albums-grid");
+    const controls = root.querySelector<HTMLElement>(".albums__controls");
+    const buttons = root.querySelectorAll<HTMLButtonElement>(".albums__button");
+    if (!list || !controls) return;
+
+    const update = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      controls.hidden = max <= 1;
+      buttons[0].disabled = list.scrollLeft <= 1;
+      buttons[1].disabled = list.scrollLeft >= max - 1;
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        list.scrollBy({ left: Number(b.dataset.dir) * list.clientWidth * 0.8, behavior: "smooth" });
+      }),
+    );
+
+    list.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(list);
+    update();
+
+    // Click and drag with a mouse; touch and trackpads already scroll natively
+    let startX = 0;
+    let startLeft = 0;
+    let dragging = false;
+    list.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      startLeft = list.scrollLeft;
+      list.setPointerCapture(e.pointerId);
+      list.classList.add("is-dragging");
+    });
+    list.addEventListener("pointermove", (e) => {
+      if (dragging) list.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    const stop = () => {
+      dragging = false;
+      list.classList.remove("is-dragging");
+    };
+    list.addEventListener("pointerup", stop);
+    list.addEventListener("pointercancel", stop);
+  });
+</script>

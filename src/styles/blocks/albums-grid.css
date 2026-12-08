@@ -1,4 +1,33 @@
 @layer components {
+  .albums {
+    position: relative;
+  }
+
+  .albums__controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-xs);
+  }
+
+  .albums__button {
+    inline-size: 40px;
+    block-size: 40px;
+    display: grid;
+    place-items: center;
+    font: inherit;
+    color: var(--color-dark);
+    background: transparent;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+
   @scope (.albums-grid) {
     :scope {
       /* A single row of large covers that scrolls sideways */
@@ -13,10 +42,19 @@
       overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
       scrollbar-width: thin;
+      scroll-behavior: smooth;
+      cursor: grab;
 
       @media (width >= 768px) {
         grid-auto-columns: calc((100% - var(--space-m) * 3) / 4);
       }
+    }
+
+    :scope.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      user-select: none;
     }
 
     .albums-grid__card {
