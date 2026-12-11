@@ -1,7 +1,7 @@
 name: "Scheduled Netlify deploy"
 on:
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "17 6 * * 1"
   push:
     branches:
       - feat/staging

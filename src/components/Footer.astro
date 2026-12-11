@@ -1,6 +1,6 @@
 ---
 import { MAIN_NAVIGATION, EXTERNAL_NAVIGATION } from "../consts";
-import { getLatestTrack } from "../lib/lastfm";
+import { getLatestTrack } from "../lib/listenbrainz";
 import { getCurrentlyReadingBook } from "../lib/hardcover";
 import { getPublishedNotes, navWithoutNotes } from "../utils/notes";
 import { getVisiblePosts } from "../utils/posts";
@@ -17,7 +17,7 @@ const lastTendedDate = new Date(
 );
 
 const [latestTrack, currentBook] = await Promise.all([
-  getLatestTrack(import.meta.env.LAST_FM_API_KEY),
+  getLatestTrack(),
   getCurrentlyReadingBook(import.meta.env.HARDCOVER_TOKEN),
 ]);
 
@@ -294,11 +294,12 @@ const readingAuthor = currentBook?.author ?? "";
 
   .now-tabs {
     display: flex;
-    gap: var(--space-s);
+    gap: 14px;
     margin-block-start: var(--space-s);
   }
 
   .now-tab {
+    position: relative;
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -310,6 +311,12 @@ const readingAuthor = currentBook?.author ?? "";
 
     &::before {
       content: none;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
     }
   }
 

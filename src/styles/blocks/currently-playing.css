@@ -1,61 +1,199 @@
-@layer blocks {
+@layer components {
   @scope (.currently-playing) {
     :scope {
-      overflow: hidden;
-      position: relative;
+      --sleeve-size: 112px;
 
-      @media (width > 768px) {
-        padding-block-start: 32px;
-      }
-    }
-
-    .container {
-      --gutter: var(--space-s);
-
-      position: relative;
       display: flex;
-      justify-content: flex-end;
-      align-items: flex-end;
-      z-index: 100;
-      aspect-ratio: 16 / 7;
-      padding-inline: 0;
+      align-items: center;
+      gap: var(--space-l);
 
-      @media (width > 768px) {
-        --gutter: var(--space-m);
-
-        aspect-ratio: 16 / 9;
-        padding: var(--space-m);
+      @media (width >= 768px) {
+        --sleeve-size: 144px;
       }
     }
 
-    .card-img-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      block-size: 100%;
-      inline-size: 100%;
-    }
-
-    .background {
+    .currently-playing__record {
       position: relative;
-      inset: 0;
-      z-index: 0;
-      block-size: 100%;
-      inline-size: 100%;
-      overflow: hidden;
+      flex-shrink: 0;
+      inline-size: var(--sleeve-size);
+      block-size: var(--sleeve-size);
+      /* Room for the record poking out of the sleeve */
+      margin-inline-end: calc(var(--sleeve-size) * 0.45);
+    }
 
-      @media (width > 768px) {
-        position: absolute;
-      }
+    .currently-playing__sleeve {
+      position: relative;
+      z-index: 1;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: hidden;
+      background: hsl(from var(--overlay-color, hsl(0, 0%, 25%)) h s l);
+      box-shadow: 4px 0 12px rgb(0 0 0 / 0.25);
 
       img {
+        width: 100%;
+        height: 100%;
         object-fit: cover;
+        display: block;
+      }
+    }
+
+    .currently-playing__disc {
+      position: absolute;
+      inset: 4%;
+      transform: translateX(45%);
+    }
+
+    .currently-playing__disc-art,
+    .currently-playing__vinyl {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: 50%;
+      animation: currently-playing-spin 2.4s linear infinite;
+      animation-play-state: paused;
+
+      :scope.is-playing & {
+        animation-play-state: running;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+
+    .currently-playing__disc-art {
+      display: block;
+      object-fit: contain;
+    }
+
+    .currently-playing__vinyl {
+      position: relative;
+      display: grid;
+      place-items: center;
+      background:
+        repeating-radial-gradient(
+          circle,
+          #111 0 1px,
+          #1d1d1d 1px 3px
+        );
+      box-shadow: inset 0 0 0 2px #000;
+
+      /* Colour from the sleeve washed over the grooves */
+      &::after {
+        content: "";
         position: absolute;
         inset: 0;
-        block-size: 100%;
-        inline-size: 100%;
-        object-position: top 30% right 0;
+        border-radius: inherit;
+        background: var(--overlay-color, transparent);
+        opacity: 0.35;
+        pointer-events: none;
       }
+    }
+
+    .currently-playing__label {
+      position: relative;
+      z-index: 1;
+      inline-size: 36%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      background: hsl(from var(--overlay-color, hsl(0, 0%, 25%)) h s l);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Spindle hole */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 50% auto auto 50%;
+        inline-size: 12%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--color-light);
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    .currently-playing__info {
+      min-width: 0;
+    }
+
+    .currently-playing__status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin: 0;
+
+      > * + *::before {
+        content: "/";
+        margin-inline-end: var(--space-xs);
+      }
+    }
+
+    .currently-playing__title-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .currently-playing__track {
+      font-family: var(--font-heading);
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--color-dark);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .currently-playing__heart {
+      flex-shrink: 0;
+      color: #e0555f;
+    }
+
+    .currently-playing__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      font-family: var(--font-base);
+      font-size: 14px;
+      color: var(--color-dark);
+    }
+
+    .currently-playing__album {
+      display: flex;
+      gap: 6px;
+      font-style: italic;
+      opacity: 0.7;
+    }
+
+    .currently-playing__tag {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border: 1px solid currentColor;
+      border-radius: 100vh;
+      padding: 2px 8px;
+    }
+  }
+
+  @keyframes currently-playing-spin {
+    to {
+      rotate: 360deg;
     }
   }
 }

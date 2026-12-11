@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { hashStringToHsl } from "../lib/color";
+
+export interface Props {
+  tracks?: Array<{
+    title: string;
+    artist: string;
+    plays?: number;
+    image?: string;
+  }>;
+}
+
+const { tracks = [] } = Astro.props;
+
+const playsLabel = (plays: number) => `${plays} ${plays === 1 ? "play" : "plays"}`;
+---
+
+<ol class="ranked" role="list">
+  {
+    tracks.map((track) => (
+      <li class="ranked__row">
+        <span
+          class="ranked__thumb"
+          aria-hidden="true"
+          style={`--thumb-color: ${hashStringToHsl(`${track.artist}${track.title}`)}`}
+        >
+          {track.image && (
+            <Image src={track.image} alt="" loading="lazy" width={96} height={96} />
+          )}
+        </span>
+        <span class="ranked__main">
+          <span class="ranked__title">{track.title}</span>
+          <span class="ranked__sub">{track.artist}</span>
+        </span>
+        {track.plays ? <span class="ranked__meta ranked__meta--note">{playsLabel(track.plays)}</span> : null}
+      </li>
+    ))
+  }
+</ol>
