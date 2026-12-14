@@ -17,9 +17,11 @@ Some answers are short. Some needed a bit more unpacking. Either way, here’s h
 
 ## 1. What did you do this year that you’d never done before?
 
+I started doing a lot of gardening, and managed to stumble my way through changing one of our raised flower beds into a vegetable patch with polytunnels, growing garlic, onions and shallots throughout the autumn/winter.	
+
 ## 2. Did you keep your new year’s resolutions?
 
-I didn't set specific new year's resolutions, but I did keep a list of things I wanted to do this year and achieved most of them. More gym work, more books read than I think I've ever read before. More time with my family, and more time with my kids.
+I didn't set specific New Year's resolutions, but I did keep a list of things I wanted to do this year and achieved most of them. More gym work, more books read than I think I've ever read before. More time with my family, and more time with my kids.
 
 ## 3. Did anyone close to you give birth?
 
@@ -31,7 +33,7 @@ Thankfully, no.
 
 ## 5. What cities/states/countries did you visit?
 
-We went as a family to Benidorm in Spain, and then as part of Series Eight's [annual(https://serieseight.com/journal/s8-team-retreat-2026-cyprus), I went to Cyprus
+We went as a family to Benidorm in Spain, and then as part of Series Eight's [annual team retreat](https://serieseight.com/journal/s8-team-retreat-2026-cyprus), I went to Cyprus.
 
 ## 6. What would you like to have next year that you lacked this year?
 
@@ -51,7 +53,7 @@ Other than a super brief bout of COVID mid-November, I didn't really come down w
 
 ## 12. What was the best thing you bought?
 
-Got to be GTA 6.
+Like most people, it's got to be GTA 6.
 
 ## 13. Whose behavior merited celebration?
 
@@ -59,9 +61,11 @@ Got to be GTA 6.
 
 ## 15. Where did most of your money go?
 
-The house and as always the kids. But I made my normal investments into my every growing vinyl and board game collection too!
+The house and as always the kids. But I made my normal investments into my ever-growing vinyl and board game collection too!
 
 ## 16. What did you get really, really, really excited about?
+
+See #12, the new Dungeon Crawler Carl book and our family trip abroad to Benidorm over the summer.
 
 ## 17. What song will always remind you of this year?
 
@@ -71,9 +75,15 @@ Happier and healthier, thankfully.
 
 ## 19. What do you wish you’d done more of?
 
+Kept consistency with gym more, because unsurprisingly it improves my mental and physical health so much more than I realise.
+
 ## 20. What do you wish you’d done less of?
 
+Stressed about smaller things.
+
 ## 21. How are you spending the holidays?
+
+At my brother-in-law's house, with my nieces and parents-in-law.
 
 ## 22. Did you fall in love this year?
 
@@ -85,19 +95,21 @@ The Pitt, and Clarkson's Farm
 
 ## 25. What was the best book you read?
 
-Dungeon Crawler Carl Book 8
+Dungeon Crawler Carl - A Parade of Horribles
 
 ## 26. What was your greatest musical discovery of the year?
 
-Purity ring, maybe? This year seems to have been full of new releases by artists I'm already aware of, and while I've got new artists from this year, none of them jumped out at me to the top of my list.
+Purity Ring, maybe? This year seems to have been full of new releases by artists I'm already aware of, and while I've got new artists from this year, none of them jumped out at me to the top of my list.
 
 ## 27. What was your favorite film?
 
-Spiderman: Brand New Day - one of the best Spiderman films made in my opinion. It made some cinematography choices that made some of the combat scenes look straight out of a comic book, and loved the interactions between Spiderman and Jon Bernthal's Punisher.
+Spider-Man: Brand New Day - one of the best Spider-Man films made, in my opinion. It made some cinematography choices that made some of the combat scenes look straight out of a comic book, and I loved the interactions between Spider-Man and Jon Bernthal's Punisher.
 
 ## 28. What was your favorite meal?
 
 ## 29. What did you want and get?
+
+See #12
 
 ## 30. What did you want and not get?
 
@@ -115,7 +127,11 @@ Worked during the day, and in the evening had family come over for a big family 
 
 ## 35. Which celebrity/public figure did you admire the most?
 
+I try not to get wrapped up in celebrities' lives and keep it surface level, as there's been too many that have turned out to be rotten. So I don't think I've *admired* any for that reason.
+
 ## 36. What political issue stirred you the most?
+
+*Looks around at conflict in every part of the world*
 
 ## 37. Who did you miss?
 
