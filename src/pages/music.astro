@@ -133,17 +133,28 @@ if (apiKey && fanartApiKey) {
             </section>
           )}
 
-          <div class="music-layout__charts">
-            <section class="chart" aria-labelledby="tracks-heading">
-              <h2 class="eyebrow" id="tracks-heading">Top tracks</h2>
-              <RankedTracks tracks={tracks} />
-            </section>
+          {(tracks.length > 0 || artists.length > 0) && (
+            <div
+              class:list={[
+                "music-layout__charts",
+                { "music-layout__charts--single": !(tracks.length > 0 && artists.length > 0) },
+              ]}
+            >
+              {tracks.length > 0 && (
+                <section class="chart" aria-labelledby="tracks-heading">
+                  <h2 class="eyebrow" id="tracks-heading">Top tracks</h2>
+                  <RankedTracks tracks={tracks} />
+                </section>
+              )}
 
-            <section class="chart" aria-labelledby="artists-heading">
-              <h2 class="eyebrow" id="artists-heading">Top artists</h2>
-              <ArtistLineup artists={artists.slice(0, 10)} variant="rows" />
-            </section>
-          </div>
+              {artists.length > 0 && (
+                <section class="chart" aria-labelledby="artists-heading">
+                  <h2 class="eyebrow" id="artists-heading">Top artists</h2>
+                  <ArtistLineup artists={artists.slice(0, 10)} variant="rows" />
+                </section>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </main>

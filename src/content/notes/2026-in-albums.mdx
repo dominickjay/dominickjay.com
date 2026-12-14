@@ -1,0 +1,42 @@
+---
+title: My 2026 in albums
+description: The twenty albums released this year that I played the most, counted from Last.FM.
+pubDate: '2026-12-09'
+---
+
+import AlbumGallery from "../../components/AlbumGallery.astro";
+import TopSong from "../../components/TopSong.astro";
+
+export const albums = [
+  { id: "1c6248f1-e369-469e-9aeb-20f329f0cd7a", title: "JINX", artist: "Waterparks", genre: "Alternative rock", review: "Super fun album. I've been a fan of Waterparks for a while, and this one might be their best in my opinion. Big catchy choruses and the opening track has features from Mark Hoppus and Danny Elfman. Say no more." },
+  { id: "ae1ff272-3682-4e39-8f9b-2a9eb30eddc3", title: "THIS MUSIC MAY CONTAIN HOPE.", artist: "RAYE", genre: "R&B", review: "Not going to lie, was surprised this hit #2 on this list, but I think it might've been due to a couple of tracks like 'Where is my Husband?' and 'Joy' being fun to play on the drums. That's not to discredit it though an incredible piece of work." },
+  { id: "762c9862-5d58-4a98-bfec-b402800b34cc", title: "GODBREATH", artist: "Stand Atlantic", genre: "Pop punk", review: "A lot of people didn't like the sound of their previous album - personally I like it, but only became aware of them just before that album came out. This is more the previous sound of their first albums, and it's a really strong pop punk album. Singles are awesome. Pop punk has the best choruses." },
+  { id: "497feea7-e7b6-4380-b999-0d253f75adc4", title: "Count Your Blessings | Repented", artist: "Bring Me the Horizon", genre: "Deathcore", review: "Deathcore can be a bit hit or miss for me - mainly hits around Darko US and Chelsea Grin. Bring Me The Horizon are top tier quality wise, and this rerecording (+ lead single Dehumanized) is no different" },
+  { id: "4c4eee61-da1e-4115-8eb9-07e5b671fefe", title: "you seem pretty sad for a girl so in love", artist: "Olivia Rodrigo", genre: "Pop", review: "Bit of musical whiplash from #4, but it's been a guilty pleasure this year. My stats for this play count were heavily influenced by giving my daughter control over the music in the car, but it'd still be pretty high on the list regardless. 'My Way' is a favorite." },
+  { id: "3a999c03-e959-4908-be9a-abfd1619a8de", title: "Trouble Mountain", artist: "Aesop Rock & Blockhead", genre: "Abstract hip hop", review: "Aesop Rock was a pretty new artist to me until a month or so ago, but I've been spamming his music and this collaboration with Blockhead a lot. I really enjoy abstract/industrial/experimental hip-hop more than 'typical' hip-hop, and this is album is a good highlight of it." },
+  { id: "9545af9e-3e64-44bc-8e51-1e0fdb756571", title: "TANZNEID", artist: "Electric Callboy", genre: "Electronicore" },
+  { id: "aca9719d-c640-41fc-a3a2-f3c52101e0ff", title: "Inferno", artist: "Boards of Canada", genre: "Hauntology" },
+  { id: "c348a8c0-9267-473b-b64d-c841b559f823", title: "Nine Inch Noize", artist: "Nine Inch Nails & Boys Noize", genre: "Electro-industrial" },
+  { id: "2446b287-cf70-4edd-8c04-2b54748f3d61", title: "we are unpeople", artist: "Unpeople", genre: "Alternative metal" },
+  { id: "deca614f-7b89-4546-b77e-2dbeccfe0c75", title: "WOR$T GIRL IN AMERICA / wor$t man in america", artist: "Slayyyter", genre: "Electropop" },
+  { id: "12044282-3892-4bba-bc7e-084af841fc10", title: "Snakes & Ladders", artist: "Armand Hammer, Billy Woods & ELUCID", genre: "Experimental hip hop" },
+  { id: "66228fe2-26af-4536-8197-2d75647b174f", title: "KINDA HARD", artist: "Bilmuri", genre: "Alternative metal" },
+  { id: "613e0ce5-80ac-4875-84a5-562a65f75ee7", title: "Leather Temple", artist: "Carpenter Brut", genre: "Darksynth" },
+  { id: "cec81633-5419-4f92-b0ac-6e9c508a042f", title: "U", artist: "underscores", genre: "Electropop" },
+  { id: "d7842461-b14e-4e95-899e-48838f260fe9", title: "TRON Ares: Divergence", artist: "Nine Inch Nails", genre: "Industrial rock" },
+  { id: "23ea9e72-a09b-40aa-a62e-f113da85a7d7", title: "Blood of Your Empire", artist: "President" },
+  { id: "f329439c-b30d-4533-b710-a7306f0931cc", title: "MEGATONS", artist: "The Barbarians of California" },
+  { id: "15010f36-5433-4a29-9b68-26c13fb4c7ec", title: "Music, Fashion, Film", artist: "Charli xcx", genre: "Alternative dance" },
+  { id: "bee72d15-d0e8-4629-bf43-73726b6da0b9", title: "Future Nausea", artist: "Spanish Love Songs", genre: "Emo" },
+];
+
+<TopSong
+  title="My Blood"
+  artist="Twenty One Pilots"
+  album="Trench"
+  image="https://coverartarchive.org/release/05c67876-38cc-4297-ad2b-754247d2ab83/20765385479-500.jpg"
+  plays="72 plays"
+  label="Most played song of 2026"
+/>
+
+<AlbumGallery albums={albums} />

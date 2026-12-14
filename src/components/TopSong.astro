@@ -1,0 +1,76 @@
+---
+import { Image } from "astro:assets";
+import { hashStringToHsl } from "../lib/color";
+
+interface Props {
+  title: string;
+  artist: string;
+  album?: string;
+  image: string;
+  plays?: string;
+  label?: string;
+}
+
+const { title, artist, album, image, plays, label = "Most played song" } = Astro.props;
+const overlayColor = hashStringToHsl(artist);
+---
+
+<section
+  class="currently-playing top-song"
+  aria-label={label}
+  style={`--overlay-color: ${overlayColor}`}
+>
+  <div class="currently-playing__record" aria-hidden="true">
+    <div class="currently-playing__disc">
+      <div class="currently-playing__vinyl">
+        <div class="currently-playing__label">
+          <Image src={image} alt="" width={120} height={120} />
+        </div>
+      </div>
+    </div>
+    <div class="currently-playing__sleeve">
+      <Image
+        src={image}
+        alt=""
+        width={500}
+        height={500}
+        widths={[250, 500]}
+        sizes="(min-width: 768px) 224px, 160px"
+        loading="eager"
+      />
+    </div>
+  </div>
+
+  <div class="currently-playing__info stacked" style="--gutter: 4px">
+    <p class="currently-playing__status eyebrow">
+      <span>{label}</span>
+      {plays && <span>{plays}</span>}
+    </p>
+    <div class="currently-playing__title-row">
+      <span class="currently-playing__track">{title}</span>
+    </div>
+    <p class="currently-playing__meta">
+      <span>{artist}</span>
+      {album && (
+        <span class="currently-playing__album">
+          <span aria-hidden="true">on</span>
+          <span>{album}</span>
+        </span>
+      )}
+    </p>
+  </div>
+</section>
+
+<style>
+  /* A bigger sleeve than the live "currently playing" component */
+  .top-song {
+    --sleeve-size: 160px;
+    margin-block: 2rem;
+  }
+
+  @media (width >= 768px) {
+    .top-song {
+      --sleeve-size: 224px;
+    }
+  }
+</style>

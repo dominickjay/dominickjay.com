@@ -10,8 +10,10 @@
       gap: var(--space-xl);
 
       @media (width >= 900px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+        &:not(.music-layout__charts--single) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: start;
+        }
       }
     }
   }
