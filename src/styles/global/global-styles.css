@@ -50,12 +50,6 @@
       scroll-margin-block-start: 150px;
     }
 
-    a {
-      @media (hover: hover) {
-        cursor: none;
-      }
-    }
-
     a:not([class]) {
       color: var(--color-accent);
       text-decoration: none;

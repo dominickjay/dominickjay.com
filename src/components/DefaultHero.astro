@@ -18,17 +18,14 @@ const formattedDate =
     <div class="flow" style="--flow-space: var(--space-m)">
       {
         date && (
-          <div class="last-updated" data-scramble-on-load>
-            <span data-scramble=`Last updated: ${formattedDate}` aria-hidden="true" />
-            <span class="sr-only">
-              Last updated:
-              <time datetime={date.toISOString()}>{formattedDate}</time>
-            </span>
+          <div class="last-updated">
+            Last updated:
+            <time datetime={date.toISOString()}>{formattedDate}</time>
           </div>
         )
       }
       <h1
-        class="h1 gradient-text md:max-w-[85vw]"
+        class="h1 md:max-w-[85vw]"
         style="--flow-space: var(--space-l)"
       >
         {title}

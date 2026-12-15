@@ -97,10 +97,6 @@
       &::-webkit-details-marker {
         display: none;
       }
-
-      @media (hover: hover) {
-        cursor: none;
-      }
     }
 
     .featured-album__tracklist-chevron {

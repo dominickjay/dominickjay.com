@@ -6,7 +6,6 @@
   overflow: hidden;
   border: 1px solid var(--track-color);
   background: var(--surface);
-  cursor: none;
   transition:
     border-color 0.3s,
     transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);

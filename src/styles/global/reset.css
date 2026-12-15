@@ -16,6 +16,12 @@
       text-size-adjust: none;
     }
 
+    @media (hover: hover) {
+      html {
+        scroll-behavior: smooth;
+      }
+    }
+
     /* Remove default margin in favour of better control in authored CSS */
     body,
     h1,
