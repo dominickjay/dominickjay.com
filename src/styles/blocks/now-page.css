@@ -241,7 +241,7 @@
 
     .track-item {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
       align-items: baseline;
       gap: var(--space-s);
     }
@@ -259,6 +259,9 @@
       font-size: 0.85rem;
       color: rgba(var(--color-accent-rgb), 0.85);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
     }
 
     .accordion-entries {

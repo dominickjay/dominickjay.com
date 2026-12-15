@@ -69,3 +69,35 @@ export function getLatestTrack(): Promise<LatestTrack | null> {
     }
   });
 }
+
+export interface TopTrack {
+  name: string;
+  artist: string;
+}
+
+interface LbRecordingStats {
+  payload?: { recordings?: { track_name?: string; artist_name?: string }[] };
+}
+
+/** Top tracks for the current month, falling back to last month when it is still empty. Cached for an hour. */
+export function getTopTracks(limit = 10): Promise<TopTrack[]> {
+  return ttlCached(`listenbrainz:top-tracks:${limit}`, 3_600_000, async () => {
+    try {
+      const user = encodeURIComponent(LISTENBRAINZ_USER);
+      for (const range of ["this_month", "month"]) {
+        const stats = await lbGet<LbRecordingStats>(
+          `/stats/user/${user}/recordings?range=${range}&count=${limit}`,
+        );
+        const recordings = stats?.payload?.recordings ?? [];
+        const tracks = recordings
+          .filter((r) => r.track_name)
+          .map((r) => ({ name: r.track_name as string, artist: r.artist_name ?? "" }));
+        if (tracks.length) return tracks;
+      }
+      return [];
+    } catch (error) {
+      console.error("Error fetching top tracks from ListenBrainz:", error);
+      return [];
+    }
+  });
+}

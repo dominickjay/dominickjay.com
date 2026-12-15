@@ -5,7 +5,7 @@ Astro.response.headers.set(
 );
 
 import Layout from "../layouts/Default.astro";
-import { getTopTracks } from "../lib/lastfm";
+import { getTopTracks } from "../lib/listenbrainz";
 import { getReadingGoal } from "../lib/hardcover";
 import { render } from "astro:content";
 import { getVisibleNowEntries, sortByPubDateDesc } from "../utils/posts";
@@ -30,21 +30,11 @@ function getExcerpt(body: string): string {
   return first.trim();
 }
 
-const apiKey = import.meta.env.LAST_FM_API_KEY;
-
 const { currentlyReading, booksRead, goalTotal } = await getReadingGoal(
   import.meta.env.HARDCOVER_TOKEN,
 );
 
-let topTracks: { name: string; artist: { name?: string; "#text"?: string } }[] = [];
-if (apiKey) {
-  try {
-    const res = await getTopTracks(apiKey, 10, "1month");
-    if (res.toptracks?.track) topTracks = res.toptracks.track;
-  } catch (err) {
-    console.error("[Now] Last.fm:", err);
-  }
-}
+const topTracks = await getTopTracks(10);
 
 const lastUpdateFormatted = currentPost
   ? currentPost.data.pubDate.toLocaleDateString("en-GB", {
@@ -130,8 +120,8 @@ const goalPercent =
                   <span class="track-item__name" title={track.name}>
                     {track.name}
                   </span>
-                  <span class="track-item__artist">
-                    {track.artist?.name ?? track.artist?.["#text"] ?? ""}
+                  <span class="track-item__artist" title={track.artist}>
+                    {track.artist}
                   </span>
                 </li>
               ))}
