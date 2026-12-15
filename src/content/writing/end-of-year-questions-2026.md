@@ -1,9 +1,7 @@
 ---
 title: End of year questions (2026 Edition)
 description: >-
-  My answers to Steph Ango’s 40 questions to ask yourself every year —
-  looking back on 2026.
-
+  My answers to a slightly modified post by Steph Ango’s on 40 questions to ask yourself every year - looking back on 2026.
 pubDate: 2026-12-31
 tags:
   - personal
