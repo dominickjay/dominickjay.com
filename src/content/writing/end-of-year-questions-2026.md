@@ -67,6 +67,8 @@ See #12, the new Dungeon Crawler Carl book and our family trip abroad to Benidor
 
 ## 17. What song will always remind you of this year?
 
+Oldies Station by twenty one pilots, it's one of my favorite songs anyway, but it's themes of growing older, enduring mental health struggles and setbacks, and choosing to "push on through" toward everyday moments of peace and joy hits hard.
+
 ## 18. Compared to this time last year, are you: happier or sadder? Richer or poorer? Healthier or unhealthier?
 
 Happier and healthier, thankfully.
@@ -93,11 +95,11 @@ The Pitt, and Clarkson's Farm
 
 ## 25. What was the best book you read?
 
-Dungeon Crawler Carl - A Parade of Horribles
+A Parade of Horribles by Matt Dinniman - the Dungeon Crawler Carl series has been one of the most consistent, enjoyable series I've read. Completely reignited my enthusiasm in reading again.
 
 ## 26. What was your greatest musical discovery of the year?
 
-Purity Ring, maybe? This year seems to have been full of new releases by artists I'm already aware of, and while I've got new artists from this year, none of them jumped out at me to the top of my list.
+Purity Ring, maybe? This year seems to have been full of new releases by artists I'm already aware of, and while I've got new artists from this year, none of them jumped out at me to the top of my list like previous years.
 
 ## 27. What was your favorite film?
 
@@ -111,7 +113,7 @@ See #12
 
 ## 30. What did you want and not get?
 
-Tattoos, but my indecisiveness was a big part of that.
+Tattoos, but my indecisiveness was a big part of that. Fingers crossed for next year that I'll commit to my Hans Moleman tattoo.
 
 ## 31. What did you do on your birthday?
 
@@ -121,7 +123,11 @@ Worked during the day, and in the evening had family come over for a big family 
 
 ## 33. How would you describe your personal fashion this year?
 
+Skater that wears way too much on larger size than he needs do.
+
 ## 34. What kept you sane?
+
+My partner, who undoubtedly straightens out my brain when it gets a bit off track. 
 
 ## 35. Which celebrity/public figure did you admire the most?
 
@@ -138,3 +144,5 @@ I try not to get wrapped up in celebrities' lives and keep it surface level, as 
 ## 39. What valuable life lesson did you learn this year?
 
 ## 40. What is a song lyric that sums up your year?
+
+"Make an oath then make mistakes, Start a streak you're bound to break, When darkness rolls on you, Push on through"
