@@ -1,34 +1,37 @@
 import "dotenv/config";
 import { format, startOfMonth } from "date-fns";
 import fs from "fs";
+import { LISTENBRAINZ_USER } from "../src/consts.js";
 
-const apiKey = process.env.LAST_FM_API_KEY;
 const today = new Date();
 const firstOfMonth = startOfMonth(today);
 const formattedFirstOfMonth = format(firstOfMonth, "yyyy-MM-dd");
 const formattedToday = format(today, "yyyy-MM-dd");
 const monthYear = format(today, "MMMM yyyy");
 
-async function getTopTracks(apiKey, limit) {
-  if (!apiKey) throw new Error("LAST_FM_API_KEY is required");
+async function getTopTracks(limit) {
+  const user = encodeURIComponent(LISTENBRAINZ_USER);
+  // "month" is the previous full calendar month, which suits the 1st-of-month cron
   const response = await fetch(
-    `https://ws.audioscrobbler.com/2.0/?method=user.getTopTracks&user=zerosandones217&period=1month&api_key=${apiKey}&limit=${limit || 20}&format=json`,
+    `https://api.listenbrainz.org/1/stats/user/${user}/recordings?range=month&count=${limit || 20}`,
   );
-  const data = await response.json();
-  if (data?.error) {
-    throw new Error(`Last.fm API: ${data.message ?? data.error}`);
+  // 204 means stats haven't been computed yet
+  if (response.status === 204) return [];
+  if (!response.ok) {
+    throw new Error(`ListenBrainz API: ${response.status} ${response.statusText}`);
   }
-  const tracks = data?.toptracks?.track;
+  const data = await response.json();
+  const tracks = data?.payload?.recordings;
   if (!Array.isArray(tracks)) {
-    throw new Error("Last.fm API: unexpected response (no toptracks.track)");
+    throw new Error("ListenBrainz API: unexpected response (no payload.recordings)");
   }
   return tracks;
 }
 
 function writePost(tracks) {
-  const tracksData = tracks.map(({ name, artist }) => ({
-    title: name,
-    artist: artist.name,
+  const tracksData = tracks.map(({ track_name, artist_name }) => ({
+    title: track_name,
+    artist: artist_name,
   }));
 
   const tracksJson = JSON.stringify(tracksData, null, 2);
@@ -46,7 +49,7 @@ function writePost(tracks) {
 
 async function main() {
   try {
-    const items = await getTopTracks(apiKey, 10);
+    const items = await getTopTracks(10);
     if (!items?.length) {
       process.exit(0);
     }
