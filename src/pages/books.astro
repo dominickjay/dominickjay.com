@@ -61,11 +61,10 @@ const totalReadCount = allBooks.filter((entry) =>
   entry.user_book_reads?.some((read) => read.finished_at),
 ).length;
 
-const goalTotal = currentListBooks?.length ?? 0;
-const goalPct = goalTotal
-  ? Math.round((readCount.length / goalTotal) * 100)
-  : 0;
+const goalTotal = 22;
+const goalPct = Math.min(100, Math.round((readCount.length / goalTotal) * 100));
 const toGo = Math.max(0, goalTotal - readCount.length);
+const overGoal = Math.max(0, readCount.length - goalTotal);
 
 const { url, site } = Astro;
 const ogImage = getImagePath({ url, site });
@@ -85,13 +84,13 @@ const year = new Date().getFullYear()
         <div class="flex flex-col gap-[32px] w-full relative">
           <section
             class="reading-goal-hero"
-            style={`--_pct: calc(${readCount.length} / ${goalTotal || 1} * 100%)`}
+            style={`--_pct: ${goalPct}%`}
           >
             <div class="reading-goal-hero__main">
               <div class="reading-goal-hero__progress-wrap">
                 <div class="reading-goal-hero__progress-meta">
                   <span>{goalPct}% complete</span>
-                  <span>{toGo} to go</span>
+                  <span>{overGoal > 0 ? `${overGoal} over goal` : `${toGo} to go`}</span>
                 </div>
                 <div
                   class="reading-goal-hero__progress-track"
@@ -100,8 +99,9 @@ const year = new Date().getFullYear()
                   <div class="reading-goal-hero__progress-fill"></div>
                 </div>
                 <p class="reading-goal-hero__summary">
-                  {readCount.length} books read this year - {toGo} more to hit the
-                  goal.
+                  {overGoal > 0
+                    ? `${readCount.length} books read this year. The goal of ${goalTotal} is smashed, by ${overGoal}.`
+                    : `${readCount.length} books read this year, ${toGo} more to hit the goal of ${goalTotal}.`}
                 </p>
               </div>
             </div>
