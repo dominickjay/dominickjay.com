@@ -11,7 +11,7 @@ atprotoDocumentRkey: 3mopuipscy2dr
 draft: true
 ---
 
-Every December I get the itch to look back on the year properly, rather than just shrug and say “yeah, that was fine.” [Steph Ango’s forty questions](https://stephango.com/40-questions) have been floating around for years as a yearly ritual, and this felt like a good time to finally sit with them.
+Every December I get the itch to look back on the year properly, rather than just shrug and say “yeah, that was fine.” [Steph Ango’s forty questions](https://stephango.com/40-questions) have been floating around for years as a yearly ritual, and this felt like a good time to finally take a look, adjust the ones I felt were more appropriate for my year, and crack on.
 
 Some answers are short. Some needed a bit more unpacking. Either way, here’s how 2026 shaped up.
 
@@ -39,11 +39,11 @@ We went as a family to Benidorm in Spain, and then as part of Series Eight's [an
 
 Improved relationships, less burnout and also more tattoos!
 
-## 7. What date(s) from this year will remain etched upon your memory, and why?
+## 7. What day from this year would you happily live again, and why?
 
 ## 8. What was your biggest achievement of the year?
 
-## 9. What was your biggest failure?
+## 9. What did you try this year that didn’t work out?
 
 ## 10. What other hardships did you face?
 
@@ -55,9 +55,9 @@ Other than a super brief bout of COVID mid-November, I didn't really come down w
 
 Like most people, it's got to be GTA 6.
 
-## 13. Whose behavior merited celebration?
+## 13. What act of kindness stuck with you this year?
 
-## 14. Whose behavior made you appalled?
+## 14. What was the most frustrating thing you dealt with this year?
 
 ## 15. Where did most of your money go?
 
@@ -85,9 +85,9 @@ Stressed about smaller things.
 
 At my brother-in-law's house, with my nieces and parents-in-law.
 
-## 22. Did you fall in love this year?
+## 22. What did you fall in love with this year?
 
-## 23. Do you hate anyone now that you didn’t hate this time last year?
+## 23. What did you change your mind about this year?
 
 ## 24. What was your favorite show?
 
@@ -133,10 +133,10 @@ I try not to get wrapped up in celebrities' lives and keep it surface level, as 
 
 *Looks around at conflict in every part of the world*
 
-## 37. Who did you miss?
+## 37. Who are you most grateful for this year?
 
-## 38. Who was the best new person you met?
+## 38. What was the best new place you discovered?
 
 ## 39. What valuable life lesson did you learn this year?
 
-## 40. What is a quote that sums up your year?
+## 40. What is a song lyric that sums up your year?
