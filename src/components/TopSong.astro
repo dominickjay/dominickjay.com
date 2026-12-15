@@ -74,3 +74,26 @@ const overlayColor = hashStringToHsl(artist);
     }
   }
 </style>
+
+<script>
+  import { rgbToHsl } from "../lib/color";
+  import { extractImageColor } from "../lib/colorExtraction";
+
+  // Tint the record with the dominant colour of the cover, as the live
+  // "currently playing" block does. The server-rendered colour stays as the
+  // fallback if extraction fails.
+  document.querySelectorAll<HTMLElement>(".top-song").forEach((el) => {
+    const img = el.querySelector<HTMLImageElement>(".currently-playing__sleeve img");
+    if (!img) return;
+
+    const apply = () =>
+      extractImageColor(img.currentSrc || img.src).then((result) => {
+        if (result.success) {
+          el.style.setProperty("--overlay-color", rgbToHsl(result.color));
+        }
+      });
+
+    if (img.complete) apply();
+    else img.addEventListener("load", apply, { once: true });
+  });
+</script>
