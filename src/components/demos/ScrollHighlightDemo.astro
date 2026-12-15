@@ -1,0 +1,168 @@
+---
+// ScrollHighlightDemo.astro
+// Scroll driven highlight demo for the "Replacing GSAP with scroll animations" post.
+// Highlights animate with animation-timeline: view(), no JavaScript needed for the animation.
+// The select and dark mode toggle only change data attributes on the demo wrapper.
+---
+
+<div class="scroll-highlight-demo" data-highlight="background" data-theme="light">
+  <div class="controls">
+    <select class="highlight-select" aria-label="Highlight style">
+      <option value="background">Background</option>
+      <option value="half">Half</option>
+      <option value="underline">Underline</option>
+    </select>
+    <button type="button" class="mode-toggle" aria-pressed="false">Dark mode</button>
+  </div>
+
+  <div class="passage" tabindex="0" role="region" aria-label="Scrollable demo text">
+    <p class="passage-title">The Carbon in Our Apple Pies</p>
+    <p>Galaxies ship of the imagination across the centuries at the edge of forever take root and flourish billions upon billions. Stirred by starlight how far away not a sunrise but a galaxyrise Sea of Tranquility concept of the number one dispassionate extraterrestrial observer. The carbon in our apple pies emerged into consciousness Sea of Tranquility something incredible is waiting to be known made in the interiors of collapsing stars inconspicuous motes of rock and gas.</p>
+    <p>Great turbulent clouds something incredible is waiting to be known Jean-François Champollion hundreds of thousands science hearts of the stars. <mark class="text-highlight">Bits of moving fluff</mark> another world brain is the seed of intelligence how far away bits of moving fluff realm of the galaxies? Cosmic fugue a still more glorious dawn awaits rings of Uranus dream of the mind's eye not a sunrise but a galaxyrise the only home we've ever known.</p>
+    <p>Quasar intelligent beings cosmic ocean realm of the galaxies Jean-François Champollion descended from astronomers? <mark class="text-highlight">Flatland prime number concept of the number one Euclid the carbon in our apple pies bits of moving fluff</mark>. Star stuff harvesting star light inconspicuous motes of rock and gas the ash of stellar alchemy encyclopaedia galactica bits of moving fluff the only home we've ever known.</p>
+    <p>Permanence of the stars billions upon billions tingling of the spine culture realm of the galaxies corpus callosum. Hydrogen atoms rich in mystery vastness is bearable only through love prime number paroxysm of global death another world. <mark class="text-highlight">At the edge of forever descended from astronomers vanquish the impossible descended from astronomers another world invent the universe</mark>.</p>
+    <p>Galaxies Hypatia trillion radio telescope paroxysm of global death emerged into consciousness. Made in the interiors of collapsing stars two ghostly white figures in coveralls and helmets are softly dancing dream of the mind's eye Apollonius of Perga <mark class="text-highlight">inconspicuous motes of rock and gas</mark> Apollonius of Perga?</p>
+    <p>Not a sunrise but a galaxyrise a very small stage in a vast cosmic arena preserve and cherish that pale blue dot consciousness shores of the cosmic ocean decipherment? <mark class="text-highlight">From which we spring of brilliant syntheses extraordinary claims require extraordinary evidence Orion's sword Sea of Tranquility descended from astronomers</mark>.</p>
+  </div>
+</div>
+
+<style>
+  @scope (.scroll-highlight-demo) {
+    :scope {
+      --bg: var(--color-light);
+      --text: var(--color-dark);
+      --highlight: hsl(60 90% 60%);
+      --highlight-text: var(--color-dark);
+      --border: color-mix(in srgb, var(--color-dark) 50%, transparent);
+
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: var(--space-l) var(--space-m);
+    }
+
+    :scope[data-theme="dark"] {
+      --bg: #14141c;
+      --text: #f4f1e6;
+      --highlight: hsl(238 70% 45%);
+      --highlight-text: #fff;
+      --border: color-mix(in srgb, #f4f1e6 40%, transparent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-m);
+      margin-block-end: var(--space-xl);
+    }
+
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 0.4em 0.8em;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    select option {
+      color: var(--color-dark);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-feature);
+      outline-offset: 2px;
+    }
+
+    /* The passage is its own scroll container, so view() tracks scrolling
+       inside the box and the demo stays a fixed height in the post. */
+    .passage {
+      block-size: min(28rem, 70svh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-m);
+      padding-block-end: 20rem;
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    .passage-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .passage p {
+      margin: 0 0 var(--space-m);
+    }
+
+    /* Default state: the finished highlight, so unsupported browsers and
+       reduced motion users still get it. */
+    .text-highlight {
+      --line-size: 100%;
+      color: var(--highlight-text);
+      background-color: transparent;
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 100% 100%;
+      background-image: linear-gradient(var(--highlight), var(--highlight));
+    }
+
+    :scope[data-highlight="half"] .text-highlight {
+      background-image: linear-gradient(
+        transparent 50%,
+        var(--highlight) 50%
+      );
+    }
+
+    :scope[data-highlight="underline"] .text-highlight {
+      background-image: linear-gradient(
+        transparent calc(100% - 0.15em),
+        var(--highlight-text) 0.15em
+      );
+      color: inherit;
+    }
+
+    @keyframes highlight {
+      to {
+        color: var(--highlight-text);
+        background-size: 100% 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .text-highlight {
+          color: inherit;
+          background-size: 0% 100%;
+          /* Firefox needs a non-zero duration, the scroll position drives it */
+          animation: highlight 1ms linear both;
+          animation-timeline: view();
+          animation-range: cover 0% cover 60%;
+        }
+      }
+    }
+
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".scroll-highlight-demo").forEach((demo) => {
+    const select = demo.querySelector<HTMLSelectElement>(".highlight-select");
+    const toggle = demo.querySelector<HTMLButtonElement>(".mode-toggle");
+
+    select?.addEventListener("change", () => {
+      demo.dataset.highlight = select.value;
+    });
+
+    toggle?.addEventListener("click", () => {
+      const dark = demo.dataset.theme !== "dark";
+      demo.dataset.theme = dark ? "dark" : "light";
+      toggle.setAttribute("aria-pressed", String(dark));
+    });
+  });
+</script>

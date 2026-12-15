@@ -2,6 +2,7 @@
 title: Replacing GSAP with scroll animations
 description: "I was interested in picking up some new CSS tricks, and there’s been a lot of talk recently about scroll driven animations. Feeling inspired during a weekend away, I dug around on Codepen for some and came across this pen from\_Ryan Mulligan\_(hexagoncircle)."
 pubDate: '2023-11-27'
+updatedDate: '2026-12-14'
 tags:
   - css
   - javascript
@@ -10,18 +11,21 @@ atprotoDocumentRkey: 3mopuitigbkdb
 
 import { Picture } from "astro:assets";
 import FYIBlock from '../../components/FYIBlock.astro';
+import ScrollHighlightDemo from '../../components/demos/ScrollHighlightDemo.astro';
 
-<FYIBlock type="warning">
-	<span slot="title">Warning</span>
-	<div slot="body">There's some CSS properties used in this demo and in the featured Codepen that are experimental technologies - check your browser support for <a href="https://caniuse.com/?search=animation-timeline">animation-timeline</a> and <a href="https://caniuse.com/?search=view-timeline-name">view-timeline-name</a> before venturing further and thinking I've broken something. I'm in <i>no</i> means an expert at this here, but I think I got it right!</div>
+<FYIBlock type="info">
+	<span slot="title">Update, December 2026</span>
+	<div slot="body">When I wrote this in 2023, scroll driven animations were only in Chromium browsers. Firefox 159 shipped them on 27 October 2026, which makes them Baseline Newly available: they now work in the latest version of every major browser. Older browsers still won't run them though, so I've added a section near the end on a fallback and on respecting reduced motion. You can still check <a href="https://caniuse.com/?search=animation-timeline">animation-timeline</a> and <a href="https://caniuse.com/?search=view-timeline-name">view-timeline-name</a> if you need to support older versions.</div>
 </FYIBlock>
 
-<p class="codepen" data-height="600" data-theme-id="light" data-default-tab="result" data-slug-hash="gOPMwvd" data-user="hexagoncircle" style="height: 600px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/hexagoncircle/pen/gOPMwvd">
-  ScrollTrigger - Highlight Text</a> by Ryan Mulligan (<a href="https://codepen.io/hexagoncircle">@hexagoncircle</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+<iframe
+  title="ScrollTrigger - Highlight Text by Ryan Mulligan on CodePen"
+  src="https://codepen.io/hexagoncircle/embed/gOPMwvd?default-tab=result&theme-id=light"
+  loading="lazy"
+  style="width: 100%; height: 600px; border: 2px solid; margin: 1em 0;"
+>
+  See the Pen <a href="https://codepen.io/hexagoncircle/pen/gOPMwvd">ScrollTrigger - Highlight Text</a> by Ryan Mulligan (<a href="https://codepen.io/hexagoncircle">@hexagoncircle</a>) on <a href="https://codepen.io">CodePen</a>.
+</iframe>
 
 After playing around with it and digging into the source code, pretty instantly found out it was a GSAP demo rather than scroll driven animations. Ah well, it's still lovely, and this post is in **no** way assuming that I can do one better. But then I wondered how tricky it would be to take this original demo and refactor it to not depend on the GSAP library anymore, and instead bring in those sweet scroll driven animations that I was so keen to figure out.
 
@@ -152,11 +156,7 @@ and remove this, as we're no longer adding an `active` class to any elements:
 
 We know about the widely used `animation` property, calling our `highlight` keyframe animation and setting it with `linear` easing and `both` for the fill-mode in order to use the animation properties both forwards and backwards through the keyframe timeline. `animation-timeline` is a new one though, with it being set to specify the timeline being used to control a CSS animation's progress. There's a few different options we can pass in - I would personally refer to [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline#syntax) for this one. Maybe I'll dig a bit further into it in a future post. But for the sake of this one, we're using a single animation named timeline which is set as the name of your timeline animation (as I found, it doesn't need to necessarily need to be the name of your keyframe animation), and that name prefixed with a `--`. `view-timeline-name` is another new one, and is used to define the block in which a timeline passes across. I've seen this applied to the parent of an element with a scroll animation on, but in this case we're defining it and `animation-timeline` on the same `text-highlight` class. Again, maybe a deep dive on this one in future, as it was one of the harder parts to comprehend as I wrote this.
 
-<div class="pull-quote pull-quote--left">
-
-  by using CSS scroll driven animations you can ditch a whole bunch of JS. That GSAP library? Out the window, saving KBs in the process
-
-</div>
+> By using CSS scroll driven animations you can ditch a whole bunch of JS. That GSAP library? Out the window, saving KBs in the process.
 
 So anyway, where were we, so by setting this up this way, this starts the underlining/highlighting animation the moment the element comes into view, which isn’t exactly what we want here. Instead, we need it to trigger -100px from the center or, *at the very least,* the center itself. Scanning the docs it looks like this we could do this - `animation-range: entry 0% entry 100%;` - but that seems like it starts it way too soon.
 
@@ -169,15 +169,40 @@ A great tool to work with for finding out the correct values here is [https://sc
   src="/images/view-timeline-screenshot.png"
   formats={["avif", "webp"]}
   alt="A screenshot from scroll-driven-animations.style showing support the setup for a timeline range"
-  loading="eager"
+  loading="lazy"
   height={894}
   width={906}
 />	
 
+## Fallback and reduced motion
+
+Now that support has landed everywhere, the question is what happens for the browsers that haven't caught up, and for people who've asked their device to cut down on movement. Both come down to the same idea: treat the animation as an enhancement, and make the plain version the default.
+
+In the rework above, the highlight only appears once the animation runs. If a browser doesn't understand `animation-timeline`, the `@supports` block is skipped and the text never gets highlighted at all. Flipping that around fixes it. Style `.text-highlight` in its finished state by default, then only wind it back to the start inside a query that checks for both support and motion preference:
+
+```css
+.text-highlight {
+  color: var(--color-text-highlight);
+  background-size: 100% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .text-highlight {
+      color: inherit;
+      background-size: 0% 100%;
+      animation: highlight 1ms linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 60%;
+    }
+  }
+}
+```
+
+A couple of things are going on there. Browsers without support, and anyone with reduced motion turned on, get the highlight already in place with nothing moving, which still does the job of drawing the eye to the text. Everyone else gets the scroll driven version. The `1ms` duration looks odd, but Firefox wants a non-zero `animation-duration` before it will run a scroll timeline animation, even though the scroll position is what actually drives it, so it's worth adding to the earlier snippet too. I've also swapped `view-timeline-name` and `animation-timeline: --highlight` for `animation-timeline: view()`. Since the element is animating against its own visibility, the anonymous `view()` timeline does the same thing with less setup, and it's a nicer thing to test for in `@supports`.
+
+If you'd rather keep the animation for older browsers too, a small `IntersectionObserver` adding the old `active` class is a lightweight replacement for GSAP, but for something this decorative I'd say the static fallback is plenty.
+
 Bingo. That seemed to do the trick pretty well, check out our final demo below. Again, this was very much written while I was learning, so if there's anything that could be done differently, please let me know!
 
-<p class="codepen" data-height="600" data-theme-id="light" data-default-tab="result" data-slug-hash="ExrEdLX" data-user="dominickjay217" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/dominickjay217/pen/ExrEdLX">
-  Scroll driven animations - Highlight Text</a> by Dom Jay (<a href="https://codepen.io/dominickjay217">@dominickjay217</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
+<ScrollHighlightDemo />
