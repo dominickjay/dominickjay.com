@@ -14,8 +14,14 @@ if (!(hardcoverToken ?? "").trim()) {
   );
 }
 
-const { backlog, currentlyReading, currentListBooks, allBooks } =
-  await getBookshelf(hardcoverToken);
+const {
+  backlog,
+  currentlyReading,
+  currentListBooks,
+  allBooks,
+  booksRead,
+  goalTotal,
+} = await getBookshelf(hardcoverToken);
 
 const getListBookUserBook = (listBook) => listBook?.book?.user_books?.[0] ?? null;
 const getListBookStatus = (listBook) =>
@@ -23,9 +29,6 @@ const getListBookStatus = (listBook) =>
 const getPrimaryAuthor = (book) =>
   book?.contributions?.[0]?.author?.name || "Unknown Author";
 
-const readCount = currentListBooks.filter(
-  (book) => getListBookStatus(book) === "read",
-);
 const currentlyReadingListBooks = currentListBooks
   ?.slice()
   .reverse()
@@ -61,10 +64,10 @@ const totalReadCount = allBooks.filter((entry) =>
   entry.user_book_reads?.some((read) => read.finished_at),
 ).length;
 
-const goalTotal = 22;
-const goalPct = Math.min(100, Math.round((readCount.length / goalTotal) * 100));
-const toGo = Math.max(0, goalTotal - readCount.length);
-const overGoal = Math.max(0, readCount.length - goalTotal);
+const goalPct =
+  goalTotal > 0 ? Math.min(100, Math.round((booksRead / goalTotal) * 100)) : 0;
+const toGo = Math.max(0, goalTotal - booksRead);
+const overGoal = goalTotal > 0 ? Math.max(0, booksRead - goalTotal) : 0;
 
 const { url, site } = Astro;
 const ogImage = getImagePath({ url, site });
@@ -100,8 +103,8 @@ const year = new Date().getFullYear()
                 </div>
                 <p class="reading-goal-hero__summary">
                   {overGoal > 0
-                    ? `${readCount.length} books read this year. The goal of ${goalTotal} is smashed, by ${overGoal}.`
-                    : `${readCount.length} books read this year, ${toGo} more to hit the goal of ${goalTotal}.`}
+                    ? `${booksRead} books read this year. The goal of ${goalTotal} is smashed, by ${overGoal}.`
+                    : `${booksRead} books read this year, ${toGo} more to hit the goal of ${goalTotal}.`}
                 </p>
               </div>
             </div>
