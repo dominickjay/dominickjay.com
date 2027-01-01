@@ -1,4 +1,8 @@
-import { HARDCOVER_LIST_ID, HARDCOVER_USER_ID } from "../consts";
+import {
+  HARDCOVER_GOAL_ID,
+  HARDCOVER_LIST_SLUG,
+  HARDCOVER_USER_ID,
+} from "../consts";
 import { ttlCached } from "./ttl-cache";
 
 const HARDCOVER_ENDPOINT = "https://api.hardcover.app/v1/graphql";
@@ -118,15 +122,21 @@ export function getCurrentlyReadingBook(
 
 interface ReadingGoalResponse {
   data?: {
-    me?: Array<{
-      user_books?: HardcoverUserBook[];
-      lists?: Array<{
-        books_count?: number;
-        list_books?: Array<{
-          user_books?: Array<{ user_book_status?: { slug?: string } }>;
-        }>;
-      }>;
-    }>;
+    me?: Array<{ user_books?: HardcoverUserBook[] }>;
+    goals?: Array<{ goal?: number; progress?: number }>;
+  };
+}
+
+const GOAL_FIELDS = `goals(where: { id: { _eq: ${HARDCOVER_GOAL_ID} } }) {
+  goal
+  progress
+}`;
+
+/** Books read and target, as Hardcover tracks them for the yearly goal. */
+function readGoal(goals: Array<{ goal?: number; progress?: number }> = []) {
+  return {
+    booksRead: Math.floor(Number(goals[0]?.progress ?? 0)),
+    goalTotal: goals[0]?.goal ?? 0,
   };
 }
 
@@ -151,32 +161,12 @@ export async function getReadingGoal(token: string | undefined): Promise<{
             contributions { author { name } }
           }
         }
-        lists(where: { id: { _eq: ${HARDCOVER_LIST_ID} } }) {
-          id
-          name
-          books_count
-          list_books {
-            book { id title contributions { author { name } } }
-            user_books(where: { user_id: { _eq: ${HARDCOVER_USER_ID} } }, limit: 1, order_by: { updated_at: desc }) {
-              user_book_status { status slug }
-            }
-          }
-        }
       }
+      ${GOAL_FIELDS}
     }`,
     );
-    const me = json.data?.me?.[0];
-    if (me) {
-      currentlyReading = me.user_books ?? [];
-      const list = me.lists?.[0];
-      if (list) {
-        goalTotal = list.books_count ?? 0;
-        const listBooks = list.list_books ?? [];
-        booksRead = listBooks.filter(
-          (lb) => lb.user_books?.[0]?.user_book_status?.slug === "read",
-        ).length;
-      }
-    }
+    currentlyReading = json.data?.me?.[0]?.user_books ?? [];
+    ({ booksRead, goalTotal } = readGoal(json.data?.goals));
   } catch (err) {
     console.error("[Hardcover] reading goal:", err);
   }
@@ -189,7 +179,10 @@ interface BookshelfEntry {
 }
 
 interface BookshelfResponse {
-  data?: { me?: Array<{ user_books?: BookshelfEntry[]; lists?: Array<{ list_books?: BookshelfEntry[] }> }> };
+  data?: {
+    me?: Array<{ user_books?: BookshelfEntry[]; lists?: Array<{ list_books?: BookshelfEntry[] }> }>;
+    goals?: Array<{ goal?: number; progress?: number }>;
+  };
 }
 
 export async function getBookshelf(token: string | undefined): Promise<{
@@ -197,6 +190,8 @@ export async function getBookshelf(token: string | undefined): Promise<{
   currentlyReading: BookshelfEntry[];
   currentListBooks: BookshelfEntry[];
   allBooks: BookshelfEntry[];
+  booksRead: number;
+  goalTotal: number;
 }> {
   try {
     const [toReadData, currentDataAndList, listInfo] = await Promise.all([
@@ -238,7 +233,7 @@ export async function getBookshelf(token: string | undefined): Promise<{
               }
             }
           }
-          lists(where: {id: {_eq: ${HARDCOVER_LIST_ID}}}) {
+          lists(where: {slug: {_eq: "${HARDCOVER_LIST_SLUG}"}}) {
             id
             name
             books_count
@@ -269,6 +264,7 @@ export async function getBookshelf(token: string | undefined): Promise<{
             }
           }
         }
+        ${GOAL_FIELDS}
       }`,
       ),
       hardcoverQuery<BookshelfResponse>(
@@ -301,9 +297,10 @@ export async function getBookshelf(token: string | undefined): Promise<{
       backlog: toReadData.data?.me?.[0]?.user_books ?? [],
       currentlyReading: me?.user_books ?? [],
       currentListBooks: me?.lists?.[0]?.list_books ?? [],
+      ...readGoal(currentDataAndList.data?.goals),
     };
   } catch (error) {
     console.error("[Hardcover] bookshelf:", error);
-    return { backlog: [], currentlyReading: [], currentListBooks: [], allBooks: [] };
+    return { backlog: [], currentlyReading: [], currentListBooks: [], allBooks: [], booksRead: 0, goalTotal: 0 };
   }
 }

@@ -3,7 +3,9 @@
 
 export const LASTFM_USER = "zerosandones217";
 export const LISTENBRAINZ_USER = "zerosandones217";
-export const HARDCOVER_LIST_ID = 328925;
+// Update both each January: the list's URL slug and the yearly reading goal's ID
+export const HARDCOVER_LIST_SLUG = "2027";
+export const HARDCOVER_GOAL_ID = 198276;
 export const HARDCOVER_USER_ID = 28090;
 
 export const EXTERNAL_WRITING = [
