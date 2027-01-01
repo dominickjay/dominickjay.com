@@ -29,10 +29,6 @@ const getListBookStatus = (listBook) =>
 const getPrimaryAuthor = (book) =>
   book?.contributions?.[0]?.author?.name || "Unknown Author";
 
-const currentlyReadingListBooks = currentListBooks
-  ?.slice()
-  .reverse()
-  .filter((book) => getListBookStatus(book) === "currently-reading");
 const queuedListBooks = currentListBooks?.filter((book) => {
   const status = getListBookStatus(book);
   return status !== "currently-reading" && status !== "read";
@@ -134,23 +130,12 @@ const year = new Date().getFullYear()
             <h2 class="h2 col-span-full mb-[24px]">Currently Reading</h2>
             <ol class="feature-list flow" style="--flow-space: 0;">
               {
-                currentlyReadingListBooks.map((book) => {
-                  const userBook = getListBookUserBook(book);
-                  const status = getListBookStatus(book);
-
-                  return (
-                    <BookItem
-                      title={book.book.title}
-                      author={getPrimaryAuthor(book.book)}
-                      rating={book.book.rating}
-                      cover={book.book.cover}
-                      started={userBook?.user_book_reads?.[0]?.started_at}
-                      finished={userBook?.user_book_reads?.[0]?.finished_at}
-                      status={status}
-                      showStrikethrough={status === "read"}
-                    />
-                  );
-                })
+                currentlyReading.map((userBook) => (
+                  <BookItem
+                    title={userBook.book.title}
+                    author={getPrimaryAuthor(userBook.book)}
+                  />
+                ))
               }
             </ol>
           </div>
